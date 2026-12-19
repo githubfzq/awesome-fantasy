@@ -31,7 +31,7 @@ export https_proxy=http://127.0.0.1:7899 http_proxy=http://127.0.0.1:7899
 ```bash
 strings $(which <tool>) | grep -E 'https?://[a-z.]+|HTTPS_PROXY|ALL_PROXY|HF_ENDPOINT' | sort -u
 ```
-见到 `HTTPS_PROXY/https_proxy/ALL_PROXY` 字样 = 读标准代理 env，export 后即可用；见到硬编码 URL 且无 `_ENDPOINT` 变量 = 镜像源无门。查上游源码确认时，api.github.com 未认证 curl 很快限流，改用 `gh api repos/<org>/<repo>/...`（带 gh 认证）。
+见到 `HTTPS_PROXY/https_proxy/ALL_PROXY` 字样 = 读标准代理 env，export 后即可用；见到硬编码 URL 且无 `_ENDPOINT` 变量 = 镜像源无门。查上游源码确认时，api.github.com 未认证 curl 很快限流，改用 `gh api repos/<org>/<repo>/...`（带 gh 认证）；没有 gh 认证就直接走 codeload tarball 拿全仓源码（通道表见 skill `oss-arch-source-review` 的 GitHub 取源参考文件）。
 
 ## llmfit：本机可装模型速查工具
 `llmfit fit` 按本机硬件（RAM/GPU/后端 MLX/Metal）给兼容模型打分，本地计算不走网。`llmfit update` 拉最新模型库——HF API 硬编码（上游 llmfit-core/src/update.rs 的 `HF_API`），**无 HF_ENDPOINT/镜像/ModelScope 支持**，但底层 ureq 读标准代理 env，照上面 export 即可跑通：

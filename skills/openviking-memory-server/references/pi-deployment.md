@@ -3,7 +3,7 @@
 ## Placement
 
 ```
-~/disk2/projects/openviking/
+/home/fanzuquan/disk2/projects/openviking/
 ├── upstream/              official repo clone (mirror URL, pinned commit)
 ├── docker-compose.yml     podman-compose orchestration
 ├── ov.conf.tmpl.json      server config template, ${VAR} placeholders
@@ -12,7 +12,7 @@
 └── README.md              deployment notes
 ```
 
-Data: `~/disk4/openviking/data` (large disk)
+Data: `/home/fanzuquan/disk4/openviking/data` (large disk)
 Keys: `~/.openviking/keys/users.txt` (0600)
 
 ## Values that are known to work

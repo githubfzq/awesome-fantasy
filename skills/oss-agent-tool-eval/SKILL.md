@@ -68,6 +68,7 @@ cd ~/Public/Projects/<repo> && uv sync
 2. **别把"项目支持的 provider 列表"当"本机能用的 provider"**——代码支持 ≠ 凭据在手。路由代码里 `or os.environ.get(...)` 的链说明 env 优先级，照链补。
 3. 测试上游拒绝时，错误消息自带归属（哪个上游账号体系拒的）+ 原因（plan/用户类型），是换模型 id 的最快依据。
 4. clone 前先确认目标目录不存在同名项目，避免覆盖用户已有工作区。
+5. **clone 报 `Permission denied (publickey)`** = git 配置里 `url."git@github.com:".insteadOf` 把 https 改写成了 ssh，不是权限问题——用 `GIT_CONFIG_GLOBAL=/dev/null git clone ...` 绕过；报 `early EOF` 就直接改走 codeload tarball（`https://codeload.github.com/<org>/<repo>/tar.gz/refs/heads/<branch>`），比反复重试 clone 快。通道表见 skill `oss-arch-source-review` 的 GitHub 取源参考文件。
 5. **免费层配额按模型独立计**（Gemini 免费档每模型约 20 请求/天，RetryInfo 的 retryDelay 给的是重置倒计时）。多步 agent 任务一次烧多个请求，很容易首跑途中撞墙。对策：预检所有引用到的模型 id；被限就轮换兄弟模型（配额互不占用）。
 6. **用户消息里的 key 引用占位符**（如 `{{API_KEY_xxx}}`）是 Hermes 的 secret 机制，终端/文件里读不到原文——真值会出现在会话历史库（`~/.hermes/state.db` / `.hermes_history`）里，可从那里提取后写进目标配置，避免用户重发。写 .env 用 python 读变量注入，别把 key 明文放 shell 命令行。
 7. **常驻 daemon 型工具改配置必须重启 daemon 才生效**，并用项目自带的配置解析器验证改动（如 `parse_llm_config()`），别只看文件内容。

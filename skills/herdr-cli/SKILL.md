@@ -33,6 +33,9 @@ herdr（/opt/homebrew/bin/herdr）是独立的终端 workspace 管理器，有�
 2. **herdr ≠ iTerm2**：两套系统并存。误在 iTerm2 里操作后要清理：关闭误建 session，并确认随 pane 启动的子进程（服务）已退出。iTerm2 AppleScript 分屏的正确语法是对 session 调 `split vertically <session> with profile "Default"`（vertical=左右），`create session with default profile` 不是合法调用。
 3. **herdr 的 AppleScript 不可用**（它不是常规 macOS 自动化目标），一律走 CLI 子命令；`herdr <subcommand> --help` 有详尽用法。
 4. `pane read` 返回 JSON，`result.text` 是终端内容；直接管道 tail 也行。
+5. **fish pane 里 `pane run` 发多行/heredoc 命令会乱码**：换行被拼到上一条残留行后面，命令根本没执行（报 `Expected a string, but found a redirection` 之类）。给 fish pane 发探测命令一律用单行 `python3 -c '...'`/`curl ...`；若 pane 提示符上已残留乱码行，先 `herdr pane send-text <PANE_ID> $'\x03'`（Ctrl-C）清掉再重发。
+6. **`herdr machine disable <label>` 报错**：`endpoint profile id must be 32 lowercase hexadecimal characters`。要先 `herdr machine list --json` 拿 32 位 profile id 再 disable。
+7. **杀掉带 `RemoteForward` 的 ssh mux 不会释放远端转发端口**：herdr 会自动重连 bridge（几秒内新 mux 进程起来，端口重新绑定）。真要让远端端口空出来：先 `herdr machine disable <id>`，再清理残留 mux 进程（`pkill -f 'hssh-1000/<socket名>'`），最后从远端用 `ConnectionRefusedError` 验证端口已释放。
 
 ## 相关技能
 

@@ -38,7 +38,7 @@ UI 用 `Lqn()` 取 canonical 与 OpenCode `session/new` 返回的 `mode` 选项�
 @echo off
 set "OPENCODE_CONFIG_CONTENT=C:\path\to\copilot-cfg.json"
 cd /d D:\obsidian\tech
-"%USERPROFILE%\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe" acp --cwd D:\obsidian\tech
+"C:\Users\<u>\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe" acp --cwd D:\obsidian\tech
 ```
 
 `copilot-cfg.json` 内容（Copilot 实际注入的形状）：

@@ -1,5 +1,7 @@
 # Collie: private mobile access and multi-session diagnosis
 
+STATUS 2026-11-19: Collie was decommissioned on all four hosts (1data-reese-wsl lead + gpu-a100, gpu-dev, gpu-dev2) after the user found it too slow and frequently unreachable over the Tailscale relay. The procedures below are kept for re-install reference only — do not assume Collie is running. Current remote-access path on this machine is the native Herdr remote-client bridge plus SSH/Tailscale, not the Collie PWA.
+
 Validated with Collie 1.25.1 and Herdr 0.9.x. These are version-scoped observations; use the installed help and embedded docs as the operational reference.
 
 Sources:
@@ -77,7 +79,7 @@ In this version the bridge's owner-only `local-secret` file supplies a read-only
 from pathlib import Path
 from urllib.request import Request, urlopen
 import json
-secret = <REDACTED> / '.local/state/collie/local-secret').read_text().strip()
+secret = (Path.home() / '.local/state/collie/local-secret').read_text().strip()
 request = Request(
     'http://127.0.0.1:8787/api/snapshot?host=<member>&session=<name>',
     headers={
