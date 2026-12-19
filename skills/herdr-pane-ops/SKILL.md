@@ -37,6 +37,7 @@ herdr pane send-keys <PANE_ID> enter # 补发回车
 5. venv 项目在 pane 里启动：`source .venv/bin/activate && exec <cmd>`，`exec` 让服务成为 pane 主进程，Ctrl+C 即停、不留孤儿。
 6. **send-text 嵌套引号会被两层 shell 吃掉**：向 pane 传 `adb shell "cmd | grep -E \"x\""` 这类双层转义，内层引号到达时已破碎——命令执行了但输出恒为空，极易误判成"手机没日志"。正确姿势：把管道放到 Mac 侧执行，如 `adb shell logcat -d -t 80 2>&1 | grep adbd | tail -10`（`shell` 后不跟引号包整体）；ssh 远程命令同理。判别：同一命令不经 pane 直接跑一次对比输出。
 7. **pane read 输出形态不稳定**：有时直接返回 pane 纯文本，有时是 JSON 包络（`result.text`）；重定向到文件后用 grep/tail 解析，不要硬依赖 json.load。
+8. **Hermes `hermes --tui` 状态漏检**：先用 `herdr agent explain <PANE_ID> --json` 看命中规则与 fallback，再用 `herdr pane read <PANE_ID>` 对照实时底部画面。Hermes 的状态来自屏幕检测，integration v5 只负责 session identity。检测清单在 `~/.config/herdr/agent-detection/hermes.toml`（本地 override 会遮蔽 remote）；Ink TUI 的 working 标志包括 `Ctrl+C to interrupt…`，提问/审批/确认面板需要各自的高优先级 blocked 规则，尤其避免提问页的 `Ctrl+C cancel` 被判成 working。手动改清单后必须执行 `herdr server reload-agent-manifests`（不是 `reload-config`）；可用 `herdr agent explain --file < fixture --agent hermes --json` 做离线回归。
 
 ## 停止服务与 pane 生命周期
 
