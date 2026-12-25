@@ -26,16 +26,16 @@ herdr（/opt/homebrew/bin/herdr）是独立的终端 workspace 管理器，有�
    '
    ```
 4. **验证**：`herdr pane read w1:p4` 看输出（输出可能滞后，sleep 几秒再读）；对 Web 服务再用端口探活（`lsof -nP -iTCP:<port> -sTCP:LISTEN` + curl）做独立确认——pane read 拿不到内容时端口证据更可靠。
+5. **用 pane read 查服务是怎么起的**：终端里跑的服务（docsify serve、http.server 等）会把完整启动命令和端口打在 pane 里，`herdr pane read <pane_id> | tail -c 2000` 就能拿到目录与端口，不必猜或去翻进程表。查「本机哪个站点在跑、它的入口文件是哪个」时这是最快的入口。
 
 ## 坑（Pitfalls）
 
 1. **`send-text` 的选项参数无效**：`--text <txt> --press-enter` 和 `pane run <id> -- <cmd>` 在 0.9.1 都会把参数字面打进终端（报 `command not found: --text` 之类）。正确用法只有位置参数 `send-text <PANE_ID> <TEXT>` + 文本自带换行。如果 pane 里已打进错误命令，先 send 一条 `true` 类无害命令或按用户情况处理。
 2. **herdr ≠ iTerm2**：两套系统并存。误在 iTerm2 里操作后要清理：关闭误建 session，并确认随 pane 启动的子进程（服务）已退出。iTerm2 AppleScript 分屏的正确语法是对 session 调 `split vertically <session> with profile "Default"`（vertical=左右），`create session with default profile` 不是合法调用。
 3. **herdr 的 AppleScript 不可用**（它不是常规 macOS 自动化目标），一律走 CLI 子命令；`herdr <subcommand> --help` 有详尽用法。
-4. `pane read` 返回 JSON，`result.text` 是终端内容；直接管道 tail 也行。
-5. **fish pane 里 `pane run` 发多行/heredoc 命令会乱码**：换行被拼到上一条残留行后面，命令根本没执行（报 `Expected a string, but found a redirection` 之类）。给 fish pane 发探测命令一律用单行 `python3 -c '...'`/`curl ...`；若 pane 提示符上已残留乱码行，先 `herdr pane send-text <PANE_ID> $'\x03'`（Ctrl-C）清掉再重发。
-6. **`herdr machine disable <label>` 报错**：`endpoint profile id must be 32 lowercase hexadecimal characters`。要先 `herdr machine list --json` 拿 32 位 profile id 再 disable。
-7. **杀掉带 `RemoteForward` 的 ssh mux 不会释放远端转发端口**：herdr 会自动重连 bridge（几秒内新 mux 进程起来，端口重新绑定）。真要让远端端口空出来：先 `herdr machine disable <id>`，再清理残留 mux 进程（`pkill -f 'hssh-1000/<socket名>'`），最后从远端用 `ConnectionRefusedError` 验证端口已释放。
+4. `pane read` 默认直接输出终端纯文本（不是 JSON，勿直接 `json.loads`）；若需兼容可能返回 `result.text` JSON 的版本，先检查首字符是否为 `{` 再决定按纯文本还是 JSON 解析，日常直接读取输出末尾即可。
+5. **定位「本窗格/当前 tab」不要信进程环境变量**：hermes gateway 等长驻进程继承的 `HERDR_PANE_ID`/`HERDR_TAB_ID` 是启动时的旧值，可能指向别的 tab。以 `herdr pane list` 里 `focused=true` 的 pane（用户正在看的，通常伴随 agent_status=working）为准再分屏；分屏后回读 pane list 确认新 pane 的 tab_id 与该 tab 一致。
+6. **pi TUI 里 send-text 多行文本不会自动提交**：长文本进 bracketed paste，全落在输入框，session jsonl 迟迟不创建、状态栏 0.0% 就是此状。补 `herdr pane send-keys <pane> enter` 才提交；提交后出现 `Working...` 与 token 计数即确认。
 
 ## 相关技能
 
