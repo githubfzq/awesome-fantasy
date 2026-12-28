@@ -1,0 +1,160 @@
+[2026-03-24 01:30:45] ============================================================
+[2026-03-24 01:30:45] 知识星球全文抓取 - 简化版
+[2026-03-24 01:30:45] ============================================================
+[2026-03-24 01:30:45] [配置] 目标数量：10 篇
+[2026-03-24 01:30:45] [配置] 输出目录：test_articles
+[2026-03-24 01:30:45] [配置] 延迟：5.0 秒
+[2026-03-24 01:30:45] [启动] 启动浏览器...
+[2026-03-24 01:30:54] [导航] 访问：https://wx.zsxq.com/digests/15552545485212
+[2026-03-24 01:31:08] [成功] 页面加载完成 (targetId: 7A2629CBBB6D45A3...)
+[2026-03-24 01:31:11] [列表] 获取文章列表...
+[2026-03-24 01:31:14] [列表] 找到 10 篇文章 (refs: ['e68', 'e80', 'e92', 'e104', 'e116']...)
+[2026-03-24 01:31:14] 
+[抓取] 开始获取全文...
+[2026-03-24 01:31:14] 
+[1/10] 处理文章...
+[2026-03-24 01:31:14] [点击] ref=e68
+[2026-03-24 01:31:15] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:31:25] [提取] 获取正文...
+[2026-03-24 01:31:28] [错误] 仍在列表页，未进入文章
+[2026-03-24 01:31:28] [失败] 未获取到有效内容
+[2026-03-24 01:31:28] [返回] 回到列表页...
+[2026-03-24 01:31:45] [返回] ✓
+[2026-03-24 01:31:50] 
+[1/10] 处理文章...
+[2026-03-24 01:31:50] [点击] ref=e80
+[2026-03-24 01:31:52] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:32:04] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e80')
+
+
+[2026-03-24 01:32:04] [失败] 无法点击 ref=e80
+[2026-03-24 01:32:04] 
+[1/10] 处理文章...
+[2026-03-24 01:32:04] [点击] ref=e92
+[2026-03-24 01:32:05] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:32:18] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e92')
+
+
+[2026-03-24 01:32:18] [失败] 无法点击 ref=e92
+[2026-03-24 01:32:18] 
+[1/10] 处理文章...
+[2026-03-24 01:32:18] [点击] ref=e104
+[2026-03-24 01:32:19] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:32:32] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e104')
+
+
+[2026-03-24 01:32:32] [失败] 无法点击 ref=e104
+[2026-03-24 01:32:32] 
+[1/10] 处理文章...
+[2026-03-24 01:32:32] [点击] ref=e116
+[2026-03-24 01:32:33] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:32:46] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e116')
+
+
+[2026-03-24 01:32:46] [失败] 无法点击 ref=e116
+[2026-03-24 01:32:46] 
+[1/10] 处理文章...
+[2026-03-24 01:32:46] [点击] ref=e128
+[2026-03-24 01:32:47] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:32:59] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e128')
+
+
+[2026-03-24 01:32:59] [失败] 无法点击 ref=e128
+[2026-03-24 01:32:59] 
+[1/10] 处理文章...
+[2026-03-24 01:32:59] [点击] ref=e140
+[2026-03-24 01:33:01] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:33:13] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e140')
+
+
+[2026-03-24 01:33:13] [失败] 无法点击 ref=e140
+[2026-03-24 01:33:13] 
+[1/10] 处理文章...
+[2026-03-24 01:33:13] [点击] ref=e152
+[2026-03-24 01:33:15] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:33:27] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e152')
+
+
+[2026-03-24 01:33:27] [失败] 无法点击 ref=e152
+[2026-03-24 01:33:27] 
+[1/10] 处理文章...
+[2026-03-24 01:33:27] [点击] ref=e164
+[2026-03-24 01:33:29] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:33:41] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e164')
+
+
+[2026-03-24 01:33:41] [失败] 无法点击 ref=e164
+[2026-03-24 01:33:41] 
+[1/10] 处理文章...
+[2026-03-24 01:33:41] [点击] ref=e176
+[2026-03-24 01:33:43] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:33:56] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e176')
+
+
+[2026-03-24 01:33:56] [失败] 无法点击 ref=e176
+[2026-03-24 01:33:56] 
+[1/10] 处理文章...
+[2026-03-24 01:33:56] [点击] ref=e68
+[2026-03-24 01:33:57] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:34:11] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e68')
+
+
+[2026-03-24 01:34:11] [失败] 无法点击 ref=e68
+[2026-03-24 01:34:11] 
+[1/10] 处理文章...
+[2026-03-24 01:34:11] [点击] ref=e80
+[2026-03-24 01:34:12] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:34:24] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e80')
+
+
+[2026-03-24 01:34:24] [失败] 无法点击 ref=e80
+[2026-03-24 01:34:24] 
+[1/10] 处理文章...
+[2026-03-24 01:34:24] [点击] ref=e92
+[2026-03-24 01:34:26] [浏览器错误] error: missing required argument 'ref'
+
+[2026-03-24 01:34:39] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e92')
+
+
+[2026-03-24 01:34:39] [失败] 无法点击 ref=e92
+[2026-03-24 01:34:39] 
+[1/10] 处理文章...
+[2026-03-24 01:34:39] [点击] ref=e104
+[2026-03-24 01:34:40] [浏览器错误] error: missing required argument 'ref'
+

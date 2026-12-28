@@ -23,80 +23,64 @@ description: Use when user asks about Paseo or agent orchestration tools.
 - 核心：并行 agent 各自独立 git worktree；内置编排（agent 可拉起/对话其他 agent）；编辑器/diff/终端/PR/浏览器分屏；手机端是完整原生 App（iOS/Android）
 - 语音：本地 Parakeet + Kokoro + Sherpa ONNX，不上云
 
-## 从 Herdr 多标签页导入到 Paseo 分区
-
-0. **不要为导入一律新建 git worktree**：导入前先查仓库已有 worktree（`git worktree list`，本机约定在 `/data/worktrees/daxllm/<分支名>`），能复用已有 worktree 就不要新建；确无合适的再 `git worktree add`。用户 2026-12-09 明确要求「先复用已有 worktree 再建分区」。
-1. 先用 `herdr workspace list`、`herdr tab list --workspace <id>`、`herdr agent list` 和 `herdr pane list --workspace <id>` 建立 tab → pane → provider session ID → cwd 的清单。**`herdr pane list` 没有 `--tab` 过滤选项**（传 `--tab` 报 unknown option），拉全量后按 JSON 里的 `tab_id` 过滤目标 tab 的 pane。一个 tab 可能有多个 Agent；逐项按 pane/session ID 映射，不要按标签名猜，也不要把 pane ID 当作原生会话 ID。`agent` 为空或无 `agent_session` 的 pane 是普通 shell，没有可导入的会话，直接跳过。**分屏左右用坐标判断**：`herdr pane layout --pane <pane-id>`（注意带 `--pane`）返回各 pane 的 `rect`，`x` 更小者靠左；用户说"左侧/右侧会话"时按此定位，不要按 pane 编号或列表顺序猜。
-2. 读取 `paseo project ls --json` 与 `paseo workspace ls --json`，确定目标项目 ID、已有 cwd 分区及命名。每个真实 worktree 路径先创建一个 Paseo workspace：`paseo workspace create --isolation local --path <cwd> --project <project-id> --title <tab>`。同一 tab 的多个会话若 cwd 相同，共用一个分区。
-3. 确认目标 workspace 已归在预期项目下，再首次导入：`paseo import <provider-session-id> --provider opencode --cwd <cwd> --label herdr_tab=<tab> --json`。CLI 的 import 不提供 `workspaceId` 参数；缺少匹配 workspace 时，daemon 可能按 worktree 单独登记 project/workspace。导入后检查 Agent 持久化记录的 `workspaceId` 确实指向目标分区，不要只凭相同 cwd 或 projectKey 推断归属。**分区按会话 cwd 选，不按 tab 名选**：tab 名叫某方向（如 ner），但其会话很可能运行在主 checkout，此时应落到主仓分区（如 master），而不是同名的 worktree 分区；同名 worktree 分区若被无关旧会话占用，不受影响。
-4. 导入后用 `paseo agent update <agent-id> --name <tab-or-task-name> --label herdr_tab=<tab> --json` 整理显示名和来源标签；多会话 tab 用可区分的名称；OpenCode 默认标题形如 `New session - <ISO 时间戳>`，无语义，不要沿用，名称从 tab 线名与会话内容推导。命名惯例：worktree 会话直接用线名（如 `delay`），主 checkout 会话加「· 主仓」后缀（如 `ner · 主仓`），与所在分区对应；同一 tab 内第二个主仓会话再加方位后缀（如 `ner · 主仓（右）`）区分。以 `paseo workspace ls --json`、`paseo ls --all --global --json` 和每个 Agent 的 `paseo logs <agent-id> --tail 2 --json` 验收。确认工作区路径、项目归属、Agent 数量和原有历史内容；只看到 Agent 创建成功不等于历史已经可读。
-5. 通过 `git -C <cwd> rev-parse --show-toplevel` 核实每个 cwd。若 Herdr 报告的 cwd 可疑或不是 Git 根目录，读取 provider 持久化元信息；OpenCode 的 `session.directory` 是归属和运行目录依据，可用只读 SQLite 查询核对。禁止根据 pane 的 foreground cwd 擅自改会话目录。**本机没有 sqlite3 CLI**，读 opencode.db 用 `python3 - <<'EOF' import sqlite3 ...` 只读连接（`~/.local/share/opencode/opencode.db`），不要为了查询去装 sqlite3 或卡在这步。
-
-- **先建分区，再首次 import**：没有匹配 workspace 时，Paseo 可能按目录自动登记另一个 project/workspace；之后再创建目标项目的分区会留下同路径重复项。
-- **方向换 worktree 时按「归档 → 新建 → 重导」重指分区**：某方向从旧 worktree 迁到新 worktree（分区 title 不变、路径变）时，`paseo workspace archive <旧分区id> --json` 连同其名下 Agent 一起归档——这是退役整个分区的正规途径，不要 delete；归档后先从 `paseo workspace ls --json` 确认旧分区已消失，再 `paseo workspace create --isolation local --path <新worktree> --project <主项目id> --title <线名> --json` 建同名新分区，避免同名双分区并存；最后只重导 cwd 在新 worktree 的会话，cwd 仍在主 checkout 的会话归 master 分区，不随同名分区走。
-- **导入前查重**：`grep -rl <session-id> ~/.paseo/agents/` 无命中才导入；同一 Herdr 会话被导入两次会在 Paseo 里留下两个 Agent 记录。命中时不要重复 import，改走刷新：`paseo agent reload <agent-id> --json`（返回 `status: reloaded` 与 `timelineSize`），再用 `paseo logs <agent-id> --tail 2 --json` 的最新消息对照 OpenCode 库（`SELECT max(time_created) FROM message WHERE session_id=...`）确认同步到位。
-- **按原生 session ID 导入并逐个核对**：一个 Herdr tab 可同时有多个 OpenCode 会话；共享 cwd 时应导入到同一个 tab 分区，并用独立 Agent 名称区分。
-- **不把 Herdr 合成的会话引用当 provider session ID**：若 `herdr agent list` 没有真实 `agent_session`，不要直接把 pane ID 或 Herdr 内部引用交给 Paseo import；先查 provider 是否暴露可恢复的原生会话 ID。
-- **保留原 Herdr TUI 时单端操作**：Paseo 导入后可能与 Herdr TUI 共享底层会话数据库，但两边界面不会互相刷新；切换控制端前先读完另一端轮次，同一时刻只在一端发送消息。
-- **验证日志别用大 tail**：`paseo logs <agent-id> --tail N --json` 每个 item 带完整 tool 输出，N=200 会吐出 ~25 万字符；验收只取 `--tail 2`，并拿最后一条 messageId/time 对照 OpenCode 库的 `max(time_created)`。
-- **会话 cwd 已是目标 worktree 时不要 move-session**：OpenCode 的 `session.directory` 就等于要导入的 worktree 时直接 `paseo import --provider opencode --cwd <worktree>`，不要改动 session.directory，也不动工作区里未提交改动；旧 worktree 上的暂存改动原样保留。
-- Paseo 对已有 worktree 的 workspace 可能显示 `isolation=worktree`，即使创建时指定 `--isolation local`。检查 `cwd` 与 `git worktree list --porcelain`，确认仍指向原 worktree，且没有新建重复 checkout。
-
-## 会话迁移到 git worktree
-
-以下规则始终适用（机制已核对上游源码 + 本机实测）：
-
-1. **元信息在 provider 侧，不在编排层**。`paseo import` 只改 `~/.paseo/agents/` 下的记录与 provider 的连接参数；provider 自己的会话归属元信息必须单独改：Codex = rollout JSONL 首行 `session_meta.payload.cwd`（**不在 SQLite**，改 `state_5.sqlite` 的 `threads.cwd` 无效）；OpenCode = `opencode.db` 的 `session.directory` 列。
-2. **两层必须分开看**：运行时工作区（工具实际在哪跑）≠ 元信息归属（列表归到哪个工作区）。Codex 运行时由该 turn 的 `turn_context.cwd` 决定（模型仍可用单次 `workdir` 覆盖）、归属看 rollout 首行；OpenCode 两者都由 `session.directory` 决定。
-3. **OpenCode 必须先 move-session 再 import**：只 `paseo import` 不改 `session.directory`，工具仍跑在原目录。`move-session` 是 experimental HTTP API（无 CLI 子命令），session id 不变；destination 必须同 project，否则报 `Destination directory belongs to another project`。
-4. **Codex 要"有名字的 worktree"就别用 `--worktree`**：托管分配器固定产出 `<root>/<4位随机十六进制桶>/<仓库目录名>/`（桶名 = UUID v4 前 4 位，不是路径哈希/PID/分支名），且根目录只能靠全局 `~/.codex/config.toml` 的 `[desktop] git-worktree-root` 改——**项目级 `.codex/config.toml` 与 `-c` 覆盖都无效**（上游注释："Allocation belongs to the host, not this session's project, profile, or overrides"）。改成 `git worktree add <path> <branch>` + `codex -C <path>` 即可完全控制路径/名字/分支。
-5. **`codex -C` 与 `--worktree` 正交**：`codex -C <wt> exec` 建的新会话，其 rollout 首行 `session_meta.cwd` 就是 worktree 路径（列表归属随之正确）；`codex -C <wt> exec fork <id>` 保留完整历史（用 `thread/read` 核验）；`codex -C <wt> resume <id>` 线程 id 不变但只改 `turn_context.cwd`、归属留在原处。
-6. **父仓库的 trust 覆盖其下所有 worktree**，包括仓库路径之外的 worktree —— 不必逐个 worktree 配信任。
-7. **APP 界面无法跨工作区导入**：GUI 发出的 `cwd` 恒等于会话自身 cwd，只能"选已有工作区"、不能输入任意路径。跨工作区必须先做第 1/3 条的元信息改动。`cwd` 与 `workspaceId` 不匹配会被服务端拒绝（`Import cwd does not match workspace`）。
-8. **headless 用 `codex exec fork`**：`codex fork` 是交互式选择器，需要 TTY，无终端报 `stdin is not a terminal`。
-
-### 决策表：把已有会话搬进 worktree
-
-| 目标 | 手段 | 会话 id |
-|---|---|---|
-| Codex：运行时进 worktree | `paseo import <id> --provider codex --cwd <wt>` | 不变 |
-| Codex：归属也进 worktree | 改 rollout 首行 `session_meta.cwd` + `runtime_workspace_roots` | 不变 |
-| Codex：保留历史地进 worktree | `codex -C <wt> exec fork <id> "…"` | 变（新线程） |
-| OpenCode：运行时 + 归属一起进 | `move-session` → `paseo import --provider opencode --cwd <wt>` | 不变 |
-| 想要路径/名字可控的 worktree | `git worktree add <path> <branch>` + `codex -C <path>` | 视用法 |
-
-深度内容（源码出处、实测矩阵、托管分配器细节、APP 三个入口、踩坑与清理方法）见 references/session-migration-worktree.md。Paseo 项目分区归属与重复工作区修复见 references/paseo-workspace-import.md。
-
 ## 常用命令
 
 ```bash
 paseo run --provider claude/opus-4.6 "task"       # 启动 agent
-paseo ls / send <id> "follow-up"                # 列出/追加消息
-paseo attach <id>                                # 仅输出流，非交互界面
+paseo ls / attach <id> / send <id> "follow-up"    # 列出/跟随/追加
 paseo daemon pair                                  # 生成手机配对二维码（E2EE relay）
 paseo --host ssh://user@host ls                    # 经 SSH 管理远程 daemon
 ```
 
-## Pi 会话恢复与跨模型接替
+## 本机状态（fanzuquan 的 Mac）
 
-- `paseo attach` 不是交互界面；要真正的 Pi TUI，用 `pi --session <uuid>` 恢复 `~/.pi/agent/sessions/` 下的底层会话文件。
-- 模型额度耗尽时用 ce-handoff 写交接文档 + herdr 新 pane 起新模型接替；同名模型在不同 provider 组是不同额度池，换组即可。
+- /Applications/Paseo.app（自更新；CLI 随 App 发在 `/Applications/Paseo.app/Contents/Resources/bin/paseo`，不在 PATH），本机 daemon 监听 127.0.0.1:6767；桌面端没开时 daemon 通常也停着（`paseo daemon status` → `localDaemon: stopped`）
+- 手机配对：App 内 Settings → 主机 → Pair Device（relay 或 Tailscale 直连）；配对到哪个 daemon 就在哪个 daemon 上生成链接
+- 配置：~/.paseo/config.json（daemon.listen 等启动项，改后 `paseo daemon restart`；本机 relay.enabled 默认 false）
+- 远程主机 1data-a100 已部署 daemon（ssh 别名 `1data-a100`，reese@，0.18.x，新版 CLI 可连），由 Paseo Supervisor 管，systemd 未配、主机重启后需手动 `paseo daemon start`；其 relay 已启用（relay.paseo.sh:443）
 
-详细流程与命令见 references/pi-agent.md。
+## 配对与远程 daemon 状态核查
 
-## OpenCode subagent 模型排障
+详表与解码片段见 `references/paseo-pairing-and-hosts.md`。
 
-- 模型 ID 以 `magpie sync && opencode models magpie` 的实时输出为准，ID 区分大小写；composer 里的显示名不能直接写入配置。
-- 全局默认、small model 与显式 subagent 模型都在 `~/.config/opencode/opencode.jsonc`；修改后解析 JSON，并逐一核对引用是否存在于 `provider.magpie.models`，避免只修报错的一个代理。
-- 真实委托验证要由 primary agent 通过 `task` 调用 subagent；`opencode run --agent <subagent>` 会拒绝非 primary agent 并回退默认代理，不能验证子代理模型路径。
-- 最小验证让子代理只返回 `OK`，同时保留 task 结果中的 `Model routing` 行，以实际 provider/model 证明修复生效。
+**判断"本机是否连着远程 daemon"**（无需启动桌面端）：
+1. `paseo daemon status`：`localDaemon: stopped` 且 Paseo.app 未运行 → 本机没有任何活动连接。
+2. 对比 serverId：`~/.paseo/server-id` 是本地 daemon 的 `srv_…`；桌面端 IndexedDB（`~/Library/Application Support/Paseo/IndexedDB/`）按 `srv_<远程>` 缓存供应商快照。搜到远程 serverId 条目 = 曾连过，时间戳 = 最后连接时间。
+3. 本机 daemon 的 remote host 表需要 daemon 在跑：`paseo host ls --json`（停了报 DAEMON_NOT_RUNNING）。要查就 `paseo daemon start` → `paseo host ls --json` → `paseo daemon stop` 恢复原状。
+4. 远程 daemon 活着与否：`paseo --host ssh://<ssh别名> daemon status --json` 或 `paseo --host ssh://<ssh别名> ls --json`。
 
-## 本机状态（Mac 侧历史记录；本 Linux 主机按上段 CLI 方式跑 daemon 即可）
+**生成/交付手机配对链接**：
+```bash
+ssh <ssh别名> 'paseo daemon pair --json'   # 字段：relayEnabled / url / qr(ANSI) / connectionUri
+```
+- `url` = `https://app.paseo.sh/#offer=<b64url>`，解码 = `{v,serverId,daemonPublicKeyB64,relay:{endpoint,useTls}}`：**静态内容、无 nonce，daemon keypair 不变就一直有效**；`qr` 编码的就是该 url。
+- `connectionUri` = `relay://relay.paseo.sh:443/<serverId>?key=<secret>`：含密钥的 CLI `--host` 串，别当成链接发出去。
+- 交付偏好：聊天里给**一行可复制的链接**（写 `link.txt` 并 `pbcopy` 放剪贴板）+ 保留 `qr.png`；终端字符画二维码在聊天字体下会被拉伸扫不出，不要作为主交付物。
+- 工具输出里长 base64（含完整配对链接）会被运行时脱敏成 `…`；被脱敏片段以 `{{SECRET_…}}` 占位符给出时，在回复/脚本里原样写回会被自动还原。无法还原时把链接写文件（`link.txt`）后读原文或 `pbcopy` 交给用户，别手抄脱敏输出。
+- 给手机配对远程 daemon（如 a100）直接 ssh 到远程跑 `pair`；本机 daemon 没跑时本地 `pair` 也是 DAEMON_NOT_RUNNING。
 
-- v0.14.0 arm64 已装 /Applications/Paseo.app（2026-11-01，SHA512 校验通过），daemon 监听 127.0.0.1:6767
-- 手机配对：App 内 Settings → 主机 → Pair Device（relay 或 Tailscale 直连）
-- headless/远程机器：`npm install -g @getpaseo/cli`
-- 配置：~/.paseo/config.json（daemon.listen 等启动项，改后 `paseo daemon restart`）
+## 远程 daemon 部署与 Import session（2026-11-15 实测）
+
+**Remote SSH 前置**：桌面端 Add host → Remote SSH 报 "Failed to connect … socket" = 远程 6767 没有 daemon。SSH 传输只隧道到已运行的 daemon，不会安装/启动它。远程 Linux 部署：
+
+```bash
+npm install -g @getpaseo/cli --registry=https://registry.npmmirror.com --allow-scripts=esbuild,node-pty,msgpackr-extract
+paseo daemon start
+```
+
+npm 新版默认拦截 install-scripts：node-pty（daemon 的 PTY 核心原生模块）被静默跳过编译，CLI 本体能装上、终端功能运行期才坏。识别：安装输出末尾 `npm warn install-scripts Run npm install -g --allow-scripts=…`；处置：带 `--allow-scripts=<列表>` 重装，装完 `paseo --version` 验证。验证连接：`paseo --host ssh://<别名> daemon status` → `connectedDaemon: reachable`，providers 字段显示远程可用 CLI。daemon 必须与目标用户同身份运行（要访问其 herdr socket、会话存储、项目文件）。
+
+**Import session = 接管同一会话，不是复制**（入口在 New workspace 界面；CLI 为 `paseo import`）。OpenCode 实测机制：Paseo daemon 经 `opencode serve` 驱动同一引擎、写同一个 opencode.db，session ID 与 herdr pane 持有的完全一致（`herdr agent list` 的 `agent_session.value` 比对即可确认）。底层 CLI 的配置、凭据、插件照常生效。
+
+**跨工具同步规则**：Paseo 侧新轮次即时落共享 DB，但 herdr 里的 TUI 启动时把会话载入内存、不实时重读数据库 → Paseo 的对话在 TUI 画面不可见，须退出 TUI 重新 resume 才能看到。双进程共挂同一会话时，一次只在一端驱动，结束当前轮再切换端。
+
+**托管 worktree 存放位置与既有 worktree 接入**（2026-11-24 复核）：
+- Paseo 托管 worktree 默认落 `~/.paseo/worktrees/<仓库路径哈希>/<随机slug>/`；根目录可改：`paseo daemon config set worktrees.root <绝对路径>` + `paseo daemon restart`（只影响之后新建的，不搬已有；A100 当前未设置）。
+- 已手工建好的 git worktree（如 `/data/worktrees/daxllm/*`）接入 Paseo 用 Local Workspace：`paseo workspace create --isolation local --path <worktree路径> --project <项目id> --title <名>`。不要用默认 isolation=worktree（会重复建 checkout）。worktree 生命周期只由一方（git worktree add）管理，Paseo 只打开。
+
+**局域网 SSH 隧道接入 a100 daemon**（relay 太慢时用，2026-12-23 定案）：relay.paseo.sh 实测慢已弃用。3090_2 机器（=1data-gpu-dev2，10.10.128.240；其 ~/.ssh/config 有 `Host a100-reese` → 36.138.252.230 user reese）上建 ssh 本地转发暴露 0.0.0.0:16767 → a100 127.0.0.1:6767。位置：`herdr --machine 3090_2` misc 工作区 socks 标签页（tab w2:t3）的 w2:pD 空闲 bash（p5=microsocks -p 12140、pC=nvim 均占用）。命令：`while true; do ssh -N -L 0.0.0.0:16767:127.0.0.1:6767 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 a100-reese; sleep 5; done`（必须显式 0.0.0.0，否则只绑 localhost）。LAN 客户端验证：`paseo --host 10.10.128.240:16767 ls`（本机 10.10.126.118 实测列出 a100 28 个 agent）。隧道依赖该 pane/机器存活，重启后需重跑；a100 另开 Tailscale `100.126.40.115:6767` 可直连。
+
+**桥接**：herdr pane 里可直接跑 Paseo CLI（herdr 显示为普通终端、无 agent 状态检测）；Paseo 工作区终端里可跑 `herdr agent attach <pane-id>` 接管 herdr agent 的原生 TUI。
 
 ## 安装套路（Electron DMG 类应用通用）
 

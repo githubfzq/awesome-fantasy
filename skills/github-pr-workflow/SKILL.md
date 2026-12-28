@@ -33,7 +33,7 @@ else
     if _hermes_env="${HERMES_HOME:-$HOME/.hermes}/.env"; [ -f "$_hermes_env" ] && grep -q "^GITHUB_TOKEN=" "$_hermes_env"; then
       GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_hermes_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(uv run python "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(uv run python3 "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -55,19 +55,7 @@ echo "Owner: $OWNER, Repo: $REPO"
 
 ---
 
-## 1. Audit Branches and PRs
-
-For requests to determine whether repository branches are merged, inspect the remote, not only local tracking refs. List remote branches and all PR states, then compare each non-default branch against the default branch:
-
-```bash
-gh api repos/OWNER/REPO/branches --paginate --jq '.[].name'
-gh pr list --repo OWNER/REPO --state all --limit 100 --json number,title,headRefName,baseRefName,state,mergedAt,url
-gh api repos/OWNER/REPO/compare/main...BRANCH --jq '{status,ahead_by,behind_by}'
-```
-
-A branch with `ahead_by: 0` has no commits unique to it, even if it is behind main; distinguish that from a branch with unmerged commits. Check the PR state separately because a branch may have been merged through a PR and later diverged.
-
-## 2. Branch Creation
+## 1. Branch Creation
 
 This part is pure `git` — identical either way:
 
@@ -87,7 +75,7 @@ Branch naming conventions:
 - `docs/description` — documentation
 - `ci/description` — CI/CD changes
 
-## 3. Making Commits
+## 2. Making Commits
 
 Use the agent's file tools (`write_file`, `patch`) to make changes, then commit:
 
@@ -113,49 +101,13 @@ Longer explanation if needed. Wrap at 72 characters.
 
 Types: `feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore`, `perf`
 
-## 4. Pushing and Creating a PR
+## 3. Pushing and Creating a PR
 
 ### Push the Branch (same either way)
 
 ```bash
 git push -u origin HEAD
 ```
-
-### Fork Workflow (Cross-Repo PRs)
-
-When the target repo is the upstream project and the work lives in your fork,
-the branch must be pushed to the fork first, then the PR opened cross-repo
-(`--head` accepts `owner:branch` to reference a branch in another repo):
-
-```bash
-# 1. Add the fork as a push remote (origin often points at the upstream)
-git remote add fork https://github.com/<your-org>/<repo>.git
-
-# 2. Push the branch to the fork
-git push -u fork <branch>
-
-# 3. Create the cross-repo PR from the fork's branch
-gh pr create --repo <upstream-owner>/<repo> --base main \
-  --head <your-org>:<branch> --title "..." --body "..."
-```
-
-Verify the pushed SHA before opening the PR:
-`git ls-remote <fork> refs/heads/<branch>` must match local `HEAD`, and check
-the PR's `headRefOid` after creation for a three-way match.
-
-**Pushing through a GitHub mirror:** if direct HTTPS to github.com is blocked
-and git has an `insteadOf` rewrite to a mirror (gh-proxy-style), plain
-`git push https://github.com/...` either fails via the SSH rewrite or the
-mirror prompts for a username. Push through the mirror with the gh token in
-the header instead:
-
-```bash
-git -c http.extraHeader="Authorization: Bearer $(gh auth token)" \
-  push https://gh-proxy.org/https://github.com/<owner>/<repo>.git <branch>
-```
-
-Send the token only to a mirror you configured yourself — never to arbitrary
-proxies.
 
 ### Create the PR
 
@@ -197,31 +149,7 @@ The response JSON includes the PR `number` — save it for later commands.
 
 To create as a draft, add `"draft": true` to the JSON body.
 
-### Review content before publishing
-
-For a public repository, inspect the exact files being added before pushing:
-
-- For a skill package, include its complete directory (`SKILL.md`, referenced documents, and scripts); verify relative links resolve and the PR file list matches the intended package contents.
-- Scan only those intended files for credential-like literals, private network addresses, local home/user paths, and machine-specific endpoints. Do not read or add `.env` files or credential stores.
-- Replace environment-specific values in shared copies with clear placeholders while preserving generic examples needed by the instructions. Mention the sanitization in the PR description.
-- Run `git diff --check` and review the staged path list before committing.
-
-### Prove a regression test is RED on the unpatched baseline
-
-Before claiming a fix is locked by a new test, swap the unpatched source back in and confirm the new test FAILS, then restore the fix and confirm it passes:
-
-```bash
-cp src/x.mjs /tmp/x.fixed
-# origin/main is the baseline the bug shipped in (or the pre-fix commit)
-git show origin/main:src/x.mjs > src/x.mjs
-node --test tests/x.test.mjs    # the new cases must FAIL here
-cp /tmp/x.fixed src/x.mjs
-node --test tests/x.test.mjs    # all green
-```
-
-A test that passes both before and after the fix is not testing the fix. This is the one cheap check that turns "I wrote a test" into "the test actually catches this bug."
-
-## 5. Monitoring CI Status
+## 4. Monitoring CI Status
 
 ### Check CI Status
 
@@ -245,7 +173,7 @@ SHA=$(git rev-parse HEAD)
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/status \
-  | python -c "
+  | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
 print(f\"Overall: {data['state']}\")
@@ -256,7 +184,7 @@ for s in data.get('statuses', []):
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/check-runs \
-  | python -c "
+  | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
 for cr in data.get('check_runs', []):
@@ -272,7 +200,7 @@ for i in $(seq 1 20); do
   STATUS=$(curl -s \
     -H "Authorization: token $GITHUB_TOKEN" \
     https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/status \
-    | python -c "import sys,json; print(json.load(sys.stdin)['state'])")
+    | python3 -c "import sys,json; print(json.load(sys.stdin)['state'])")
   echo "Check $i: $STATUS"
   if [ "$STATUS" = "success" ] || [ "$STATUS" = "failure" ] || [ "$STATUS" = "error" ]; then
     break
@@ -281,7 +209,7 @@ for i in $(seq 1 20); do
 done
 ```
 
-## 6. Auto-Fixing CI Failures
+## 5. Auto-Fixing CI Failures
 
 When CI fails, diagnose and fix. This loop works with either auth method.
 
@@ -306,7 +234,7 @@ BRANCH=$(git branch --show-current)
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   "https://api.github.com/repos/$OWNER/$REPO/actions/runs?branch=$BRANCH&per_page=5" \
-  | python -c "
+  | python3 -c "
 import sys, json
 runs = json.load(sys.stdin)['workflow_runs']
 for r in runs:
@@ -346,28 +274,7 @@ When asked to auto-fix CI, follow this loop:
 5. Wait for CI → re-check status
 6. Repeat if still failing (up to 3 attempts, then ask the user)
 
-## 7. Resolving Out-of-Date PRs and Publishing Without Git Push
-
-After creating a PR, inspect its `mergeable` and `mergeStateStatus` fields with `gh pr view`. If it is conflicting, fetch the current target branch using SSH first; when SSH is unavailable, use the configured `gh-proxy.com` mirror for Git fetches. Merge the target branch into the PR branch, resolve each conflict by preserving both valid sides, commit the resolution, push the updated branch, then re-check that GitHub reports the PR as mergeable before merging.
-
-Do not force-push a rewritten PR branch as a shortcut. If direct Git push is unavailable but authenticated `gh` API access works, the Git Database API can create or update a branch: create blobs for the intended files, create a tree based on the freshly fetched target tree, create a commit with the correct parent(s), and create or update the branch ref. For a conflict-resolution merge commit, include both target and PR heads as parents. Read the branch ref and PR state back before proceeding. Never forward a GitHub token to a proxy.
-
-After merge, verify the PR state and merge commit through GitHub, fetch the latest target branch, fast-forward the local target branch, and confirm its SHA matches the remote tracking ref and the worktree is clean.
-
-### When the maintainer says your change was already absorbed
-
-A review comment like "this is already in main / rebase and drop the duplicate commits" means the net-new value of the PR has shipped upstream. Do NOT rebase to an empty PR and close — that discards the opportunity and reads as giving up.
-
-Instead, re-scope the PR to genuine residual value:
-
-1. Fetch latest main and diff your branch against it (`git diff origin/main...HEAD --stat`) to confirm what is truly already covered versus what is still unique. Do not trust the review text alone — verify against the code.
-2. If nothing unique remains, probe the *landed* implementation for the same class of defect your original change was fixing. A feature can land with the bug still present in a fallback/branch that the maintainer's version handles less carefully than yours did. Write a stub/probe that exercises that branch with adversarial fixtures (missing price entries, colliding key prefixes, partial data) and compare output to the correct value.
-3. Rebuild the branch on current main (`git reset --hard origin/main`), then apply ONLY the residual fixes as one clean commit the maintainer can cherry-pick — small, self-contained, with a test that goes RED on the unfixed baseline.
-4. Update the PR title/body to describe what it now does (the residual fixes), and post a comment that answers each point of the maintainer's review item-by-item: done / already landed / out of scope / here's the residual bug I found.
-
-This turns a dead PR into a small high-signal contribution the maintainer will actually merge.
-
-## 8. Merging
+## 6. Merging
 
 **With gh:**
 
@@ -412,7 +319,7 @@ Merge methods: `"merge"` (merge commit), `"squash"`, `"rebase"`
 PR_NODE_ID=$(curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/pulls/$PR_NUMBER \
-  | python -c "import sys,json; print(json.load(sys.stdin)['node_id'])")
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['node_id'])")
 
 curl -s -X POST \
   -H "Authorization: token $GITHUB_TOKEN" \
@@ -420,7 +327,7 @@ curl -s -X POST \
   -d "{\"query\": \"mutation { enablePullRequestAutoMerge(input: {pullRequestId: \\\"$PR_NODE_ID\\\", mergeMethod: SQUASH}) { clientMutationId } }\"}"
 ```
 
-## 9. Complete Workflow Example
+## 7. Complete Workflow Example
 
 ```bash
 # 1. Start from clean main

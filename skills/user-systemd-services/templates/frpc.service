@@ -1,0 +1,14 @@
+[Unit]
+Description=frp client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# %h = user home；配置路径必须绝对（frp 不展开 ~）
+ExecStart=%h/.local/bin/frpc -c /absolute/path/to/frpc.toml
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

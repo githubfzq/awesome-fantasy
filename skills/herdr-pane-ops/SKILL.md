@@ -12,56 +12,52 @@ herdr（`/opt/homebrew/bin/herdr`）是独立于 iTerm2 的终端 workspace 管�
 
 1. `herdr status` — server running 说明 herdr 活跃；`herdr pane list` 能看到带 `agent: hermes`、`cwd` 与当前会话匹配的 pane，即为目标环境。
 2. **只认 herdr 的 pane id（形如 `w1:p3`）**，不要用 iTerm2 AppleScript。
-3. 如果上一轮误在 iTerm2 操作过，先回滚：关闭误建 session（`close session N of tab`）、确认其拉起的进程已退出，再在 herdr 里重做。
+3. 如果上一轮误在 iTerm2 操作过，先回滚：关闭误建 session（`close session N of tab`）、确认其拉起的进程已退出，再在 herdr 里重做。**同样不要用 `osascript -e 'tell application "iTerm2" to create window/tab'` 新建窗口或标签来跑诊断命令**（2026-11-26 实际误操作过一次：为复现 `hermes --tui` 报错而在 iTerm2 新建窗口，被用户纠正）。诊断一律在现有 herdr pane 里做，或读现有 pane 内容；只有用户明确要你新开窗口时才动窗口结构。
 
 ## 常用命令（herdr 0.9.1 实测语法）
 
 ```bash
-herdr pane list                      # 全部 pane（JSON），看 pane_id / tab_id / focused / cwd（不含 tab 名称）
-herdr tab list                       # tab_id → label（arch/jev/data…），按名字找方向 tab 用这条
-herdr pane get <PANE_ID>             # 单 pane 全字段（含 agent_session 会话 ID）
-herdr pane layout --pane <PANE_ID>   # 该 pane 所在 tab 的分屏几何（每条 pane 的 rect）；left=最小 x
+herdr pane list                      # 全部 pane（JSON），看 pane_id / tab_id / focused / cwd
 herdr pane current                   # 当前会话所在 pane
 herdr pane split <PANE_ID> --direction right --cwd <path> --no-focus   # 右侧分屏
 herdr pane send-text <PANE_ID> '<command>
 '                                   # 发命令；文本末尾带换行即回车
 herdr pane read <PANE_ID>            # 读 pane 当前输出（JSON）
 herdr pane send-keys <PANE_ID> enter # 补发回车
+herdr pane layout                    # 各 pane 的 rect（x/y/w/h），把“右下/右上窗格”映射成 pane_id
 ```
+
+用户按**位置**称呼 pane（“右侧窗格”“右下窗格”）时，别靠猜：`herdr pane layout` 返回每个 pane 的 `rect`（x,y,width,height），右下列 = x 最大且 y 最大那个，右上同理（例：左 p14 占整列，右上 p15、右下 p16）。位置定下后再用 `herdr pane list` 确认 cwd/title 与预期一致。
 
 ## 坑
 
 0. **herdr pane 进程被 macOS「本地网络」权限拦**（2026-11-08 实测）：pane 里跑的进程连局域网设备报 `No route to host`，同一时刻用户前台终端同代码全通——herdr 不在前台终端派生链上，pane 进程拿不到本地网络授权。需要连局域网服务（adb、SSH 到 LAN 设备、自定义端口探测）时：让用户在自己终端跑，或由前台 python 起回环隧道让目标工具只碰 127.0.0.1。详见技能 android-wireless-adb。
 
 1. **`herdr pane run <ID> -- 'cmd'` 和 `send-text --text ... --press-enter` 都不对**（该版本）：run 的 `--` 会被当作 shell 命令字面执行（`zsh: command not found: --`）；send-text 只接受位置参数 `<PANE_ID> <TEXT>`，换行符即回车。
-1b. **单引号里的 `\n` 不会回车**（2026-12-01 实测）：`herdr pane send-text <ID> 'cmd\n'` 把反斜杠+n 当字面字符送进 pane，fish 里连命令一起当成一个词，报 `Failed to spawn: cmd\nenv`。要真回车用 bash ANSI-C 引用 `herdr pane send-text <ID> $'cmd\r'`（`\r` 比 `\n` 更稳），或省略末尾换行后补 `herdr pane send-keys <ID> enter`。派错后先 `pane read` 看有没有报错提示符，别以为命令已执行；pane 里残留的未执行错字行先清掉再重发（下一条 send-text 以 `$'\x03'` 开头，或先 `send-keys <ID> ctrl+c`），否则旧残行会与新命令混着执行。
-1c. **opencode 启动命令末尾别带 `TUI` 之类的位置参数**（2026-12-09 实测）：`opencode --model <id> TUI` 会把 TUI 当作工作目录参数，报 `Failed to change directory to <cwd>/TUI`，命令不执行。要进 TUI 就裸发 `opencode --model <id>`（或 `env -u PYTHONPATH uv run --no-sync opencode -m <id>`），不需要任何额外参数；send-text 后 `pane read` 看到这条报错就补发不带 TUI 的完整命令。
 2. send-text 发长命令可能被终端 readline 折行显示，但内容完整到达；验证以 `pane read` 输出和端口/进程探活为准，别只看渲染。
 3. `pane read` 返回 JSON（`result.text`）；日志刷得快时 content 可能短暂为空，稍等再读。
 4. 启动服务后不要只看 pane 输出确认——用 `lsof -iTCP:<port>` + curl 探活拿硬证据（本会话验证：服务日志正常滚动但 read 抓不全）。
 5. venv 项目在 pane 里启动：`source .venv/bin/activate && exec <cmd>`，`exec` 让服务成为 pane 主进程，Ctrl+C 即停、不留孤儿。
 6. **send-text 嵌套引号会被两层 shell 吃掉**：向 pane 传 `adb shell "cmd | grep -E \"x\""` 这类双层转义，内层引号到达时已破碎——命令执行了但输出恒为空，极易误判成"手机没日志"。正确姿势：把管道放到 Mac 侧执行，如 `adb shell logcat -d -t 80 2>&1 | grep adbd | tail -10`（`shell` 后不跟引号包整体）；ssh 远程命令同理。判别：同一命令不经 pane 直接跑一次对比输出。
+6b. **`--machine` 远程 pane 的 send-text 末尾换行不提交执行**：`herdr --machine <m> pane send-text <ID> '<cmd>\n'` 只把命令摆在提示符上（process-info 仍是 shell），须再补一条 `herdr --machine <m> pane send-keys <ID> enter` 才执行。执行后用目标机 ss/ps 验证，不要只看 read。
+
 7. **pane read 输出形态不稳定**：有时直接返回 pane 纯文本，有时是 JSON 包络（`result.text`）；重定向到文件后用 grep/tail 解析，不要硬依赖 json.load。
-7b. **回答「某个 agent 做完的任务完成没有 / 产物在哪」要查磁盘产物，别从 agent pane 的 TUI 输出重建**：OpenCode 等 TUI 的 `pane read` 常常只回侧栏碎片、读不全对话。直接查构建脚本的 logs/、输出目录、`docker images`、summary json 等落盘证据——产物在即完成，细节从日志和 summary 里拿。
-8. **`herdr pane list` 不带 tab 名称，也不含左右位置**：用户按「某方向 tab + 左侧/右侧窗格」指位置时，先 `herdr tab list` 把 tab_id 映射成 label，再 `herdr pane layout --pane <该 tab 任一 pane>` 读各 pane 的 rect（left = 最小 x）。`pane layout` 只认 `--pane` / `--current`，传 `--tab` 报 unknown option。
-9. **pane 列表里的 opencode agent_session 可能是已退出会话的残留**：TUI 已退出、pane 停在 shell 提示符时，`pane list` / `agent list` 仍可能挂着上一条 agent_session 与 idle 状态。重开或新建会话前先 `herdr pane read <ID> | tail -c 1500` 确认末行是 shell 提示符而非 TUI；在提示符上 send-text `env -u PYTHONPATH uv run --no-sync opencode -m <model>` 得到的即是全新会话，不要加 `--continue`（它接的是全局最新会话）。
-10. **tab 会随最后一个 pane 关闭而消失，要重建才能继续用**（2026-12-09 实测）：把某方向 tab 里的会话 pane 全部 `pane close` 后，该 tab 本身一并消失（`pane move --tab <旧tab>` 报 `tab_not_found`）。想在该方向继续开会话时：先 `herdr tab create --workspace w1 --label <方向名> --cwd <路径>` 建新 tab（选项是 `--label` 不是 `--name`），再 `herdr pane move <PANE> --tab <新tab全id> --split right` 把已起好的会话 pane 移进去——move 的 `--tab` 只认 `w1:tXX` 全形态，传裸 label 同样 `tab_not_found`。注意 `pane split` 产出的 pane 生在**源 pane 所在 tab**，跨 tab 归位必须 move。
-10b. **`pane current` 是本 agent 会话所在 pane，不是用户眼前的 tab**：agent 会话常挂在与用户焦点不同的 tab，直接 `pane split $(pane current)` 会把新 pane 开到另一个 tab，用户在自己 tab 里看不到。给用户开服务窗格时，先从 `pane list` 找 focused 的 pane（代表用户当前 tab），从它上面 split；split 后用 `herdr pane get <新ID>` 核对 `tab_id` 等于目标 tab，错了用 `herdr pane move <ID> --tab <w1:tXX> --split right` 归位（move 不断服务进程）。
+8. **pane 里拉 GitHub Releases 常因无代理环境变量超时**：pane 的 shell 默认不带 `http_proxy`/`https_proxy`，直连 `github.com:443` 报 `curl: (28)`，而带代理的终端同 URL 正常。在目标 pane 里先 `export https_proxy=http://127.0.0.1:7899 http_proxy=http://127.0.0.1:7899 ALL_PROXY=http://127.0.0.1:7899` 再执行 brew/git/curl（export 在该 pane 后续命令中持续生效）。
 
-10c. **跨 tab 归位用 `pane move`，服务进程不中断**：`herdr pane move <PANE> --tab <w1:tXX> --split right` 把已在跑的 pane 移到目标 tab 右侧（实测一次成功，监听端口与 HTTP 响应均保持）。移动前先 `herdr pane get <PANE> | grep tab_id` 确认现在在哪个 tab —— `pane split` 生成的 pane 生在**源 pane 所在 tab**，agent 的 `pane current` 可能在另一个 tab，用户在自己 tab 里就看不到。归位后用 `herdr pane layout --pane <PANE>` 读 rect 确认位置，向用户汇报时给 pane id。
+## 远程 machine（`herdr --machine <m>`）
 
-## 重启 pane 里的前台服务
+- 远程机器的 pane：`herdr --machine <m> pane list` 返回 JSON，按 `terminal_title` / `cwd` / `tab_id` 过滤定位（例：标题 `tufw` 的 pane 就是 UFW TUI）。用户按“machine → tab → pane 标题”报坐标时照此找。
+- 读 TUI 界面（tufw、nvitop 等）直接 `herdr --machine <m> pane read <ID>` 抓屏，不要发按键去操作界面。
+- **一次性远程命令优先直接 ssh 别名，别走 pane send-text**：`herdr machine list` 的 host 列对应 ~/.ssh/config 里的别名，单条命令 `ssh <别名> '<cmd>'` 直接拿 stdout，比 send-text+send-keys+read 可靠。**别用裸 IP 直连**——内网机器直连会超时，别名才带 ProxyJump。
+- **SSH 不通时 pane 才是带外入口**：在远程机器的 shell pane 里发诊断命令（配 `send-keys enter`，见坑 6b）。sudo 命令同样让用户在该 pane 输密码；输入一次后该 pane 的 sudo 时间戳可复用一段时间，后续多条 sudo 命令可直接连发。
+- 收尾别留后台监听：`sudo pkill -f "dmesg -w"` 之类把临时抓包/监听进程杀掉。
 
-改完站点文件需要重启服务时，走「杀进程 → 回命令」而不是 ctrl+c：
+## 需要密码 / sudo 或 GUI 交互的任务（用户在 pane 里操作）
 
-1. `ss -ltnp | grep <port>` 拿到 PID，`kill <PID>`（发 SIGTERM，进程组内的子进程一起退）。
-2. `herdr pane read <PANE_ID>` 看 pane 是否已回到 shell 提示符（输出末尾会出现 `terminated by signal SIGTERM` 与新提示符）。
-3. `herdr pane send-text <PANE_ID> '<原启动命令>\n'` 重发。
-4. `ss -ltnp | grep <port>` 确认新 PID 已监听。
-
-直接在终端 kill 不会让 pane 里的服务复活，但 pane 本身会回到可交互状态，比 send-keys ctrl+c 稳。
-
-**不知道原启动命令时，先查 fish 历史**：`grep -a "关键词" ~/.local/share/fish/fish_history`（`-a` 必加，历史里有控制字节会被 grep 当二进制跳过）。用服务名、端口、脚本名当关键词，能直接命中带完整 venv/环境变量/参数/tee 日志路径的原始命令，不要凭记忆重拼。用户 shell 是 fish 时 `source .venv/bin/activate` 不可用，长命令用 `bash -c '...'` 包一层再 send-text（嵌套引号用单引号+`'"'"'` 转义，或内层全部用 `;` 串联避免子 shell 引号问题）。启动后验证：`ss -ltnp | grep <port>` + `curl -s -o /dev/null -w "%{http_code}" http://localhost:<port>` 返回 200。
+1. **先定位目标 pane**：`herdr pane list` 里 `focused:true` 且带 `agent: hermes`、标题匹配当前会话主题的是你自己所在的 pane；用户说的"左侧终端"通常指同一 `tab_id` 下另一个不带 agent 的 shell pane。
+2. **密码由用户自己输，不要经手**：send-text 发出带末尾换行的 `sudo ...` 命令，`pane read` 确认底部出现 `Password:` 后明确提示用户去该 pane 输密码；再用有界循环（每 10s 读一次，限 10~12 次）等提示消失，不要在没等到密码时盲目连发后续命令。sudo 时间戳缓存几分钟就会过期，下一条 sudo 仍可能再次要求密码——每次发完都确认是否又停在 `Password:`。
+3. **命令末尾必须带换行**：漏掉换行只把命令摆在提示符上不执行，用 `herdr pane send-keys <ID> enter` 补回车即可；bash `$'...\n'` 写法传换行可靠。
+4. **系统安装器类 GUI 流程验证落地靠文件系统/包收据，不靠屏幕**：如 `xcode-select --install` 弹出独立 GUI 程序等待用户点击，可用 `du -sh /Library/Updates/<id>` 看下载目录增长、用 `pkgutil --pkg-info=<pkgid>` 确认安装版本（完成后临时目录自动清空）。本机 shell 默认无「辅助功能」权限，`osascript` 读 System Events 弹窗文字会报 `-1728`，不要反复重试。
 
 ## 停止服务与 pane 生命周期
 
@@ -69,15 +65,41 @@ herdr pane send-keys <PANE_ID> enter # 补发回车
 2. **pane id 会失效**：服务进程退出后 pane 可能随之消失（`pane_not_found`），且下次 split 的 id 会变（如 w1:p4 → w1:p5）。重操作前**必须重新 `herdr pane list`**，不要复用记忆里的旧 id。
 3. 停止确认：`lsof -nP -iTCP:<port> -sTCP:LISTEN` 无输出即端口已释放。
 
+## Agent 检测与状态故障排查
+
+1. 按顺序检查：`herdr status`、`herdr pane list`、`herdr agent list`、`herdr integration status`。从 pane list 记录准确 pane ID，再用 `herdr pane process-info --pane <ID>` 查看前台进程链；不要从另一个 shell 的 `$HERDR_*` 环境变量推断目标 pane 的环境，因为那只反映当前 shell。
+2. 对已识别的 agent 用 `herdr agent explain <TARGET> --json` 查看 manifest、匹配规则和状态证据。对未识别 pane，`agent explain <pane-id>` 会返回 `agent_not_found`；用 `herdr agent explain --file <PATH> --agent <LABEL> --json` 可针对捕获到的屏幕文本检查规则。查看 `~/.local/state/herdr/agent-detection/remote/<agent>.toml` 和 server log 中 manifest 更新错误，分清进程识别失败与状态规则未匹配。
+3. 先验证上报通路：对隔离的测试 pane 用 `herdr pane report-agent <ID> --source <unique-source> --agent <label> --state idle --seq <increasing-number>`，再读 `herdr agent list` 和 `herdr pane get <ID>`。上报成功只证明 API 通路有效，不证明目标 agent 的 integration 已加载或会持续上报；每个 source 的 seq 必须递增。
+4. Hermes 使用 `herdr integration install hermes` 更新/启用插件，之后确认 `herdr integration status` 与 Hermes 插件配置、启动日志。查看插件代码确认它实际注册并上报哪些 lifecycle hooks；会话 ID 上报不等于状态上报。若需要改插件，先确定可用的 lifecycle hooks 和语义，再用 `on_session_start`、LLM 调用前后等事件报告真实状态；只有真实退出时才 release。
+5. 运行中的 shell 若包着多层 launcher（例如 Python 启动 Node TUI），将 `pane process-info` 的 argv、屏幕内容和 manifest 规则交叉核对。调用 `herdr agent start <NAME> --kind hermes --pane <ID> --timeout ... -- --tui` 做隔离探测时，超时只证明当前识别路径未满足 readiness，不足以单独归因于 manifest 或 integration。
+
+**证据边界：**刷新 manifest、安装 integration、单次手动 report 或隔离启动失败，都不能单独算修复。必须看到目标 pane 出现在 `herdr agent list`、`herdr pane get` 显示正确状态，并验证真实会话状态转换能持续更新，才报告完成。若没有工作方案，保留未解决结论，不把失败尝试写成建议。
+
 ## 0.9.5 新能力（2026-11-01 实测）
 
-- **agent 子命令是自动化正道**：`herdr agent list`（JSON，含每个 agent 的 `agent_session.value` 会话 ID 和 resume 终端标题）、`herdr agent prompt <TARGET> <TEXT> --wait --until idle|done`（提交 prompt 并等状态）、`herdr agent wait/read/send-keys/attach`。比裸 pane send-text + read 更可靠——prompt 有 blocked 检测（agent_blocked 时拒绝提交，防止打进权限弹窗）。给 opencode 派任务前先确认 pane 里是交互式 TUI 而非 `opencode run`：用户要求能在 TUI 中人工介入控制，命令行直传的会话要返工重开；裸 `opencode run` 还会因 omo 默认 agent 是 subagent 报 `default agent "build" is a subagent`，TUI 加 `--agent 'Sisyphus - ultraworker'` 或交互式启动则无此问题。
+## hermes agent 检测修复（2026-12-22 排查定案）
+
+症状：herdr pane 里 `hermes --tui` 在 `herdr agent list` 不可见、`agent_status=unknown`、插件的 session 上报也丢。根因有两层，必须同时修：
+
+1. **进程识别**：herdr 靠 pane 前台进程认 agent（屏幕 manifest 只管状态）。hermes 启动器 2026-11-26 改成 `python3 -I -c <blob> --tui`（再拉起 node Ink UI）后进程名是 python3.14，认不出。修法=官方 hint：启动时带 `HERDR_AGENT=hermes`（注意：静止进程不触发采样，别用 sleep 验证，用有输出的进程）。已在 ~/.zshrc 加 pane 内限定函数：`if [[ $HERDR_ENV == 1 ]]; then hermes() { HERDR_AGENT=hermes command hermes "$@"; }; fi`。
+2. **插件 pane 身份**：session 实际跑在共享 gateway 进程（TUI 也是，terminal 工具 PPID=gateway），gateway 无 HERDR_* env，herdr-agent-state 插件的 `_pane_id()` 读不到就静默 return。修法：config 加 `terminal.client_env_passthrough: [HERDR_ENV, HERDR_PANE_ID, HERDR_BIN_PATH, HERDR_SOCKET_PATH]`（client_env 在 session.create 时冻结，旧 session 不含——须新会话），插件改从 `agent.session_client_env.session_env()` 读（hook worker 有 copy_context，可读）。
+
+排障要点：
+- herdr 会**静默丢弃**未被识别 pane 的 report-agent/report-agent-session——手动上报测试前必须先让 pane 被识别（HERDR_AGENT hint）。
+- 验证链路：`herdr agent explain --file <screen.txt> --agent hermes --json` 试 manifest 规则；`herdr pane process-info --pane <id>` 看 herdr 眼里的前台进程；`~/.local/state/herdr/agent-detection/remote/hermes.toml` 是 hermes 屏幕规则（OSC 标题 ⏳=working ✓=idle ⚠=blocked）。
+- 改插件/配置后须重启 gateway 才生效（插件在 gateway 启动时 import）；`hermes gateway restart` 会杀死正在执行的会话，用 nohup detached 脚本延迟执行。
+- hermes 状态检测不吃上报：状态来自 OSC 标题规则，集成只报 session id（resume 用）。
+
+- **agent 子命令是自动化正道**：`herdr agent list`（JSON，含每个 agent 的 `agent_session.value` 会话 ID 和 resume 终端标题）、`herdr agent prompt <TARGET> <TEXT> --wait --until idle|done`（提交 prompt 并等状态）、`herdr agent wait/read/send-keys/attach`。比裸 pane send-text + read 更可靠——prompt 有 blocked 检测（agent_blocked 时拒绝提交，防止打进权限弹窗）。
 - **integration**：`herdr integration install <agent>` 装 18+ agent 的状态上报/原生会话恢复钩子；`herdr integration status` 看安装/过期。本机现状：hermes current v5；claude/codex/cursor outdated（要 `herdr integration install` 重装升级）。
 - **会话 ID 直接可读**：`agent list` 的 `agent_session`（source 如 herdr:hermes）+ 终端标题就是 resume 命令（如 `hermes --resume 20261030_014934_67cf12`）。这是跨工具复用对话的关键接口——Paseo 等其他环境接力时从此取 ID。
 - **worktree**：`herdr worktree create/open/remove` 管 git worktree 工作区。
-- **状态机**：idle/working/blocked/done/unknown；blocked 判定刻意保守（只认已知批准 UI），误判 idle 时不要盲发输入。两个已知偏差：① agent 在等子代理后台任务时显示 idle，但 pane 内容有「等待子代理完成通知 / Do NOT poll」——这是编排中的主动等待，属运行中，不要注入指令；② 某些前台进程形态下状态恒 idle，判定一律以 `pane read` 实际输出为准。
-- **pane 回收**：已转接/已完成使命的会话 pane，先 send-keys ctrl+c 退出 TUI 回到 shell 提示符，再 `herdr pane close <PANE_ID>`；活服务 pane 与运行中的 agent pane 不回收。
+- **状态机**：idle/working/blocked/done/unknown；blocked 判定刻意保守（只认已知批准 UI），误判 idle 时不要盲发输入。
 - **更新**：brew 装的 herdr 不能用 `herdr update --handoff`（走 brew upgrade）。
+
+## 长时命令的默认执行位置（用户 2026-12-24 约定）
+
+长时命令（上传/传输/打包/大文件校验等）要在**与 Hermes TUI 同 tab 的那个普通 shell pane**（本机通常是 `w1:p15`）里跑，让用户能直接看到进度；不要只放在自己的 terminal 后台会话里。发之前先 `herdr pane list` 确认 pane id（id 会随 pane 增删变化，别用记忆里的旧 id）。短命令/探测仍用 terminal 工具；确实无需用户关注的长任务才用 background=true。
 
 ## 验证清单
 
