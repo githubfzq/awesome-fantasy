@@ -17,7 +17,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const REPO = process.env.OPENMAIC_REPO || '/data/workspace/reese/projects/OpenMAIC';
+const REPO = process.env.OPENMAIC_REPO || '/path/to/OpenMAIC';
 const OUT_DIR = process.argv[2] || '/tmp/openmaic-interactive-pages';
 const { Client } = require(path.join(REPO, 'node_modules', 'pg'));
 

@@ -137,7 +137,7 @@ Magpie 网关新增两个「模型家族」组，组内由网关**自动分配�
   model.api_key: ${HERMES_MAGPIE_GATEWAY_KEY}
   ```
   改完重启 gateway：Linux systemd `systemctl --user restart hermes-gateway`；Termux runsv `sv restart $PREFIX/var/service/hermes-gateway`。
-- **.local 跨机解析可用**：raspberry(avahi) 与 XiaoMi(Android/Termux) 都能把 `fantasymac-2.local` 解析到 192.168.1.7，mDNS 在同网段 192.168.1.x 工作正常。局限：跨子网/VLAN 或 mDNS 被路由器隔离时失效，届时换静态 DHCP 绑定 IP。注意 Mac 本机 hosts 若手工加过 `<名>.local → 127.0.0.1`，本机 ping 会回环，但其他机器不受影响。
+- **.local 跨机解析可用**：raspberry(avahi) 与 XiaoMi(Android/Termux) 都能把 `fantasymac-2.local` 解析到网关主机的局域网 IP，mDNS 在同网段工作正常。局限：跨子网/VLAN 或 mDNS 被路由器隔离时失效，届时换静态 DHCP 绑定 IP。注意 Mac 本机 hosts 若手工加过 `<名>.local → 127.0.0.1`，本机 ping 会回环，但其他机器不受影响。
 - **macOS TCC 本地网络权限拦 Homebrew Python**：Hermes 运行时是 Homebrew python3.11，未获"本地网络"隐私授权时连接任何局域网 IP 均 `[Errno 65] No route to host`，而 curl/nc/系统 python 正常——看起来像服务挂了其实是客户端权限。识别与修复见技能 hermes-memory-provider 坑 2。验证远端网关连通时先用 curl 对照，别只信 Hermes 内部报错。
 - **端到端验证**：curl `/v1/models` 过鉴权 → `hermes chat -q` 拿到非空回复才算通；config 写入成功 ≠ 调用链路通。
 - XiaoMi 是 Android Termux（`~/.hermes` 在 com.termux home 下，scp 不能直接写 /tmp，先传 home 再执行）。

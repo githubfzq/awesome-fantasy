@@ -13,8 +13,7 @@ metadata:
 
 ## When to Use
 Use when configuring or running the OpenMAIC checkout at
-`/data/workspace/reese/projects/OpenMAIC` (migrated 2026-11-04; the old
-`/home/data/projects/reese/OpenMAIC` is a symlink to it) against the local
+`<repo>/OpenMAIC` (migrated 2026-11-04; an older path is a symlink to it) against the local
 magpie gateway: writing `openmaic.yml`, choosing models, starting the database
 or the server, or debugging a failed generation run.
 
@@ -127,5 +126,5 @@ slots:
   `POST /api/generation-runs/<id>/confirm-outline` with
   `{"commandId":"c1","outlineRevision":1}` (the revision comes from the run
   snapshot) and poll the run until `state == "completed"`.
-- Gateway-side call log: `/home/data/.config/magpie/routing/<date>.jsonl`
+- Gateway-side call log: `<magpie-config>/routing/<date>.jsonl`
   (one record per call, with `tries[].error`).

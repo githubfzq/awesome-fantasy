@@ -32,7 +32,7 @@ paseo daemon pair                                  # 生成手机配对二维码
 paseo --host ssh://user@host ls                    # 经 SSH 管理远程 daemon
 ```
 
-## 本机状态（fanzuquan 的 Mac）
+## 本机状态（作者本机）
 
 - /Applications/Paseo.app（自更新；CLI 随 App 发在 `/Applications/Paseo.app/Contents/Resources/bin/paseo`，不在 PATH），本机 daemon 监听 127.0.0.1:6767；桌面端没开时 daemon 通常也停着（`paseo daemon status` → `localDaemon: stopped`）
 - 手机配对：App 内 Settings → 主机 → Pair Device（relay 或 Tailscale 直连）；配对到哪个 daemon 就在哪个 daemon 上生成链接

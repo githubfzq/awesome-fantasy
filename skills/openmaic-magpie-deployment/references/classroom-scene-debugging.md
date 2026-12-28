@@ -23,7 +23,7 @@ repo's own `pg` dependency instead:
 
 ```js
 // /tmp/q.cjs — run with: cd <repo> && set -a && . ./.env.local && set +a && node /tmp/q.cjs
-const { Client } = require('/data/workspace/reese/projects/OpenMAIC/node_modules/pg');
+const { Client } = require('<repo>/node_modules/pg');
 (async () => {
   const c = new Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();

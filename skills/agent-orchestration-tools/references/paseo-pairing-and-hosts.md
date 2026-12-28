@@ -31,8 +31,8 @@ segno 纯 Python 装到 scratch 即可：
 python3 -m pip install --quiet --target ~/.hermes/cache/scratch/pylib segno
 PYTHONPATH=~/.hermes/cache/scratch/pylib python3 - <<'EOF'
 import json, segno
-d = json.load(open('/Users/fanzuquan/Desktop/paseo-a100-pairing/pair.json'))
-segno.make(d['url'], error='m').save('/Users/fanzuquan/Desktop/paseo-a100-pairing/qr.png', scale=8, border=2)
+d = json.load(open('<home>/Desktop/paseo-a100-pairing/pair.json'))
+segno.make(d['url'], error='m').save('<home>/Desktop/paseo-a100-pairing/qr.png', scale=8, border=2)
 EOF
 ```
 pair 返回的 `qr` 是 61×61 模块（v11，ECC M）的 35 行×69 字符半块字符画——聊天等宽字体撑不住，别当主交付物。

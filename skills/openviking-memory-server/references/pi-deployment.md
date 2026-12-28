@@ -3,7 +3,7 @@
 ## Placement
 
 ```
-/home/fanzuquan/disk2/projects/openviking/
+~/disk2/projects/openviking/
 ├── upstream/              official repo clone (mirror URL, pinned commit)
 ├── docker-compose.yml     podman-compose orchestration
 ├── ov.conf.tmpl.json      server config template, ${VAR} placeholders
@@ -12,12 +12,12 @@
 └── README.md              deployment notes
 ```
 
-Data: `/home/fanzuquan/disk4/openviking/data` (large disk)
+Data: `~/disk4/openviking/data` (large disk)
 Keys: `~/.openviking/keys/users.txt` (0600)
 
 ## Values that are known to work
 
-- account `fanzuquan`; users `admin`/`shared`/`codex`/`opencode`/`dsh`/`hermes`
+- account `<account>`; users `admin`/`shared`/`codex`/`opencode`/`dsh`/`hermes`
 - embedding: minimax `embo-01`, dimension 1536
 - VLM: LAN gateway, `auto/<model>`
 - service port 1933, `network_mode: host`

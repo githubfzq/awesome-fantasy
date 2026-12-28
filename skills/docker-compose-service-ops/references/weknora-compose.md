@@ -1,6 +1,6 @@
 # WeKnora compose notes
 
-Repo: /home/data/LY/WeKnora_0.6_test/weknora (branch dev). Main compose file:
+Repo: <local-checkout>/WeKnora_0.6_test/weknora (branch dev). Main compose file:
 `docker-compose.yml`; a `docker-compose.dev.yml` exists for the local
 go-run + air dev loop and does NOT declare `KGENV`.
 
