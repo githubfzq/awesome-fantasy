@@ -1,0 +1,466 @@
+[2026-03-24 00:50:08] ============================================================
+[2026-03-24 00:50:08] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:50:08] ============================================================
+[2026-03-24 00:50:08] [配置] 目标数量：100 篇
+[2026-03-24 00:50:08] [配置] 输出目录：articles
+[2026-03-24 00:50:08] [配置] 延迟：3.0 秒
+[2026-03-24 00:50:08] 
+[启动] 启动浏览器...
+[2026-03-24 00:50:17] 
+[导航] 访问知识星球...
+[2026-03-24 00:50:28] [错误] 未获取到 targetId
+[2026-03-24 00:50:51] ============================================================
+[2026-03-24 00:50:51] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:50:51] ============================================================
+[2026-03-24 00:50:51] [配置] 目标数量：100 篇
+[2026-03-24 00:50:51] [配置] 输出目录：articles
+[2026-03-24 00:50:51] [配置] 延迟：3.0 秒
+[2026-03-24 00:50:51] 
+[启动] 启动浏览器...
+[2026-03-24 00:50:58] 
+[导航] 访问知识星球...
+[2026-03-24 00:51:10] [浏览器错误] error: unknown option '--refs'
+
+[2026-03-24 00:51:10] [错误] 无法获取快照
+[2026-03-24 00:51:29] ============================================================
+[2026-03-24 00:51:29] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:51:29] ============================================================
+[2026-03-24 00:51:29] [配置] 目标数量：100 篇
+[2026-03-24 00:51:29] [配置] 输出目录：articles
+[2026-03-24 00:51:29] [配置] 延迟：3.0 秒
+[2026-03-24 00:51:29] 
+[启动] 启动浏览器...
+[2026-03-24 00:51:36] 
+[导航] 访问知识星球...
+[2026-03-24 00:51:49] [警告] 未获取到 targetId，使用默认值
+[2026-03-24 00:51:49] [成功] 页面加载完成 (targetId: 8BDC2C12D3322751...)
+[2026-03-24 00:51:49] 
+[列表] 获取文章列表...
+[2026-03-24 00:51:52] [列表] 找到 15 篇文章
+[2026-03-24 00:51:52] 
+[抓取] 开始获取全文...
+[2026-03-24 00:51:52] 
+[1/100] 处理文章 (ref=e258)...
+[2026-03-24 00:51:53] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:53] [失败] 无法点击文章 ref=e258
+[2026-03-24 00:51:53] 
+[1/100] 处理文章 (ref=e268)...
+[2026-03-24 00:51:54] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:54] [失败] 无法点击文章 ref=e268
+[2026-03-24 00:51:54] 
+[1/100] 处理文章 (ref=e536)...
+[2026-03-24 00:51:56] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:56] [失败] 无法点击文章 ref=e536
+[2026-03-24 00:51:56] 
+[1/100] 处理文章 (ref=e658)...
+[2026-03-24 00:51:57] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:57] [失败] 无法点击文章 ref=e658
+[2026-03-24 00:51:57] 
+[1/100] 处理文章 (ref=e758)...
+[2026-03-24 00:51:58] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:58] [失败] 无法点击文章 ref=e758
+[2026-03-24 00:51:58] 
+[1/100] 处理文章 (ref=e886)...
+[2026-03-24 00:51:59] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:51:59] [失败] 无法点击文章 ref=e886
+[2026-03-24 00:51:59] 
+[1/100] 处理文章 (ref=e1014)...
+[2026-03-24 00:52:01] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:01] [失败] 无法点击文章 ref=e1014
+[2026-03-24 00:52:01] 
+[1/100] 处理文章 (ref=e1133)...
+[2026-03-24 00:52:02] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:02] [失败] 无法点击文章 ref=e1133
+[2026-03-24 00:52:02] 
+[1/100] 处理文章 (ref=e1275)...
+[2026-03-24 00:52:03] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:03] [失败] 无法点击文章 ref=e1275
+[2026-03-24 00:52:03] 
+[1/100] 处理文章 (ref=e1465)...
+[2026-03-24 00:52:04] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:04] [失败] 无法点击文章 ref=e1465
+[2026-03-24 00:52:04] 
+[1/100] 处理文章 (ref=e1599)...
+[2026-03-24 00:52:05] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:05] [失败] 无法点击文章 ref=e1599
+[2026-03-24 00:52:05] 
+[1/100] 处理文章 (ref=e1732)...
+[2026-03-24 00:52:06] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:06] [失败] 无法点击文章 ref=e1732
+[2026-03-24 00:52:06] 
+[1/100] 处理文章 (ref=e1851)...
+[2026-03-24 00:52:08] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:08] [失败] 无法点击文章 ref=e1851
+[2026-03-24 00:52:08] 
+[1/100] 处理文章 (ref=e2014)...
+[2026-03-24 00:52:09] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:09] [失败] 无法点击文章 ref=e2014
+[2026-03-24 00:52:09] 
+[1/100] 处理文章 (ref=e2156)...
+[2026-03-24 00:52:10] [浏览器错误] error: unknown option '--kind'
+
+[2026-03-24 00:52:10] [失败] 无法点击文章 ref=e2156
+[2026-03-24 00:52:10] 
+============================================================
+[2026-03-24 00:52:10] 抓取报告
+[2026-03-24 00:52:10] ============================================================
+[2026-03-24 00:52:10] 开始：2026-03-24 00:51:29
+[2026-03-24 00:52:10] 结束：2026-03-24 00:52:10
+[2026-03-24 00:52:10] 耗时：0:00:41.713901
+[2026-03-24 00:52:10] 
+成功：0 篇
+[2026-03-24 00:52:10] 失败：15 篇
+[2026-03-24 00:52:10] 总计：0 篇
+[2026-03-24 00:52:10] ============================================================
+[2026-03-24 00:52:59] ============================================================
+[2026-03-24 00:52:59] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:52:59] ============================================================
+[2026-03-24 00:52:59] [配置] 目标数量：5 篇
+[2026-03-24 00:52:59] [配置] 输出目录：articles
+[2026-03-24 00:52:59] [配置] 延迟：2.0 秒
+[2026-03-24 00:52:59] 
+[启动] 启动浏览器...
+[2026-03-24 00:53:06] [浏览器错误] gateway connect failed: Error: gateway closed (1000): 
+Error: gateway closed (1000 normal closure): no close reason
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: /Users/fanzuquan
+[2026-03-24 00:53:06] [错误] 浏览器启动失败
+[2026-03-24 00:53:10] ============================================================
+[2026-03-24 00:53:10] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:53:10] ============================================================
+[2026-03-24 00:53:10] [配置] 目标数量：5 篇
+[2026-03-24 00:53:10] [配置] 输出目录：articles
+[2026-03-24 00:53:10] [配置] 延迟：2.0 秒
+[2026-03-24 00:53:10] 
+[启动] 启动浏览器...
+[2026-03-24 00:53:18] [浏览器错误] gateway connect failed: Error: gateway closed (1000): 
+Error: gateway closed (1000 normal closure): no close reason
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: /Users/fanzuquan
+[2026-03-24 00:53:18] [错误] 浏览器启动失败
+[2026-03-24 00:53:26] ============================================================
+[2026-03-24 00:53:26] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:53:26] ============================================================
+[2026-03-24 00:53:26] [配置] 目标数量：5 篇
+[2026-03-24 00:53:26] [配置] 输出目录：articles
+[2026-03-24 00:53:26] [配置] 延迟：2.0 秒
+[2026-03-24 00:53:26] 
+[启动] 检查浏览器状态...
+[2026-03-24 00:53:34] [浏览器错误] gateway connect failed: Error: gateway closed (1000): 
+Error: gateway closed (1000 normal closure): no close reason
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: /Users/fanzuquan
+[2026-03-24 00:53:37] 
+[导航] 访问知识星球...
+[2026-03-24 00:53:54] [警告] 未获取到 targetId，使用默认值
+[2026-03-24 00:53:54] [成功] 页面加载完成 (targetId: 8BDC2C12D3322751...)
+[2026-03-24 00:53:54] 
+[列表] 获取文章列表...
+[2026-03-24 00:53:57] [列表] 找到 5 篇文章
+[2026-03-24 00:53:57] 
+[抓取] 开始获取全文...
+[2026-03-24 00:53:57] 
+[1/5] 处理文章 (ref=e258)...
+[2026-03-24 00:54:08] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e258')
+
+
+[2026-03-24 00:54:08] [失败] 无法点击文章 ref=e258
+[2026-03-24 00:54:08] 
+[1/5] 处理文章 (ref=e268)...
+[2026-03-24 00:54:20] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e268')
+
+
+[2026-03-24 00:54:20] [失败] 无法点击文章 ref=e268
+[2026-03-24 00:54:20] 
+[1/5] 处理文章 (ref=e536)...
+[2026-03-24 00:54:31] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e536')
+
+
+[2026-03-24 00:54:31] [失败] 无法点击文章 ref=e536
+[2026-03-24 00:54:31] 
+[1/5] 处理文章 (ref=e658)...
+[2026-03-24 00:54:42] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e658')
+
+
+[2026-03-24 00:54:42] [失败] 无法点击文章 ref=e658
+[2026-03-24 00:54:42] 
+[1/5] 处理文章 (ref=e758)...
+[2026-03-24 00:54:54] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e758')
+
+
+[2026-03-24 00:54:54] [失败] 无法点击文章 ref=e758
+[2026-03-24 00:54:54] 
+============================================================
+[2026-03-24 00:54:54] 抓取报告
+[2026-03-24 00:54:54] ============================================================
+[2026-03-24 00:54:54] 开始：2026-03-24 00:53:26
+[2026-03-24 00:54:54] 结束：2026-03-24 00:54:54
+[2026-03-24 00:54:54] 耗时：0:01:27.973963
+[2026-03-24 00:54:54] 
+成功：0 篇
+[2026-03-24 00:54:54] 失败：5 篇
+[2026-03-24 00:54:54] 总计：0 篇
+[2026-03-24 00:54:54] ============================================================
+[2026-03-24 00:55:18] ============================================================
+[2026-03-24 00:55:18] 知识星球全文抓取 - zsxq-grabber
+[2026-03-24 00:55:18] ============================================================
+[2026-03-24 00:55:18] [配置] 目标数量：5 篇
+[2026-03-24 00:55:18] [配置] 输出目录：articles
+[2026-03-24 00:55:18] [配置] 延迟：2.0 秒
+[2026-03-24 00:55:18] 
+[启动] 检查浏览器状态...
+[2026-03-24 00:55:27] 
+[导航] 访问知识星球...
+[2026-03-24 00:55:42] [警告] 未获取到 targetId，使用默认值
+[2026-03-24 00:55:42] [成功] 页面加载完成 (targetId: 8BDC2C12D3322751...)
+[2026-03-24 00:55:42] 
+[列表] 获取文章列表...
+[2026-03-24 00:55:45] [调试] 找到 refs: ['e68', 'e80', 'e92', 'e104', 'e116']...
+[2026-03-24 00:55:45] [列表] 找到 5 篇文章
+[2026-03-24 00:55:45] 
+[抓取] 开始获取全文...
+[2026-03-24 00:55:45] 
+[1/5] 处理文章 (ref=e68)...
+[2026-03-24 00:55:56] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e68')
+
+
+[2026-03-24 00:55:56] [失败] 无法点击文章 ref=e68
+[2026-03-24 00:55:56] 
+[1/5] 处理文章 (ref=e80)...
+[2026-03-24 00:56:08] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e80')
+
+
+[2026-03-24 00:56:08] [失败] 无法点击文章 ref=e80
+[2026-03-24 00:56:08] 
+[1/5] 处理文章 (ref=e92)...
+[2026-03-24 00:56:19] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e92')
+
+
+[2026-03-24 00:56:19] [失败] 无法点击文章 ref=e92
+[2026-03-24 00:56:19] 
+[1/5] 处理文章 (ref=e104)...
+[2026-03-24 00:56:31] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e104')
+
+
+[2026-03-24 00:56:31] [失败] 无法点击文章 ref=e104
+[2026-03-24 00:56:31] 
+[1/5] 处理文章 (ref=e116)...
+[2026-03-24 00:56:43] [浏览器错误] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e116')
+
+
+[2026-03-24 00:56:43] [失败] 无法点击文章 ref=e116
+[2026-03-24 00:56:43] 
+============================================================
+[2026-03-24 00:56:43] 抓取报告
+[2026-03-24 00:56:43] ============================================================
+[2026-03-24 00:56:43] 开始：2026-03-24 00:55:18
+[2026-03-24 00:56:43] 结束：2026-03-24 00:56:43
+[2026-03-24 00:56:43] 耗时：0:01:24.583667
+[2026-03-24 00:56:43] 
+成功：0 篇
+[2026-03-24 00:56:43] 失败：5 篇
+[2026-03-24 00:56:43] 总计：0 篇
+[2026-03-24 00:56:43] ============================================================
+[2026-03-24 01:03:40] ============================================================
+[2026-03-24 01:03:40] 知识星球全文抓取 - zsxq-grabber v1.1
+[2026-03-24 01:03:40] ============================================================
+[2026-03-24 01:03:40] [配置] 目标：5 篇
+[2026-03-24 01:03:40] [配置] 输出：articles
+[2026-03-24 01:03:40] [配置] 延迟：2.0 秒
+[2026-03-24 01:03:40] [配置] URL: https://wx.zsxq.com/digests/15552545485212
+[2026-03-24 01:03:40] 
+[步骤 1/5] 启动浏览器...
+[2026-03-24 01:03:40] [浏览器] 启动...
+[2026-03-24 01:03:40] [CMD] openclaw browser start
+[2026-03-24 01:03:49] [STDOUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+
+[2026-03-24 01:03:49] [STDERR] gateway connect failed: Error: gateway closed (1000): 
+Error: gateway closed (1000 normal closure): no close reason
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: /Users/fanzuquan/.openclaw/openclaw.json
+Bind: lan
+
+[2026-03-24 01:03:49] [错误] 命令失败 (code=1)
+[2026-03-24 01:03:52] 
+[步骤 2/5] 导航到知识星球...
+[2026-03-24 01:03:52] [导航] https://wx.zsxq.com/digests/15552545485212
+[2026-03-24 01:03:52] [CMD] openclaw browser navigate https://wx.zsxq.com/digests/15552545485212
+[2026-03-24 01:03:59] [STDOUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+navigated to https://wx.zsxq.com/digests/15552545485212
+
+[2026-03-24 01:04:04] [成功] 导航完成
+[2026-03-24 01:04:04] [标签页] 获取列表...
+[2026-03-24 01:04:04] [CMD] openclaw browser tabs
+[2026-03-24 01:04:14] [STDOUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+
+[2026-03-24 01:04:14] [STDERR] gateway connect failed: Error: gateway closed (1000): 
+Error: gateway closed (1000 normal closure): no close reason
+Gateway target: ws://127.0.0.1:18789
+Source: local loopback
+Config: /Users/fanzuquan/.openclaw/openclaw.json
+Bind: lan
+
+[2026-03-24 01:04:14] [错误] 命令失败 (code=1)
+[2026-03-24 01:04:14] [警告] 使用默认 target_id
+[2026-03-24 01:04:14] 
+[步骤 3/5] 获取文章列表...
+[2026-03-24 01:04:14] [快照] 获取 (format=aria)...
+[2026-03-24 01:04:14] [CMD] openclaw browser snapshot --format aria --limit 800
+[2026-03-24 01:04:21] [STDOUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+- RootWebArea "知识星球 | 深度连接铁杆粉丝，运营高品质社群，知识变现的工具"
+  - none
+    - generic
+      - generic
+        - generic
+          - generic
+            - none
+              - generic
+                - none
+              - generic
+                
+[2026-03-24 01:04:21] [列表] 找到 0 篇文章
+[2026-03-24 01:04:21] [错误] 未找到任何文章
+[2026-03-24 01:05:56] ============================================================
+[2026-03-24 01:05:56] 知识星球全文抓取 - 直接调用版
+[2026-03-24 01:05:56] ============================================================
+[2026-03-24 01:05:56] [配置] 目标：3 篇
+[2026-03-24 01:05:56] [配置] 输出：articles
+[2026-03-24 01:05:56] [配置] 延迟：2.0 秒
+[2026-03-24 01:05:56] 
+[1/4] 导航到知识星球...
+[2026-03-24 01:05:56] [导航] https://wx.zsxq.com/digests/15552545485212
+[2026-03-24 01:06:03] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+navigated to https://wx.zsxq.co...
+[2026-03-24 01:06:08] [成功] 导航完成
+[2026-03-24 01:06:08] [标签页] 获取列表
+[2026-03-24 01:06:12] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+1. 知识星球 | 深度连接铁杆粉丝，运营高品质社群，知识变现...
+[2026-03-24 01:06:12] [警告] 无法解析 target_id: Expecting value: line 1 column 2 (char 1)
+[2026-03-24 01:06:12] [警告] 使用默认 target_id: 8BDC2C12D3322751...
+[2026-03-24 01:06:12] 
+[2/4] 获取文章列表...
+[2026-03-24 01:06:12] [快照] format=aria, limit=800
+[2026-03-24 01:06:15] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools
+- RootWebArea "知识星球 | 深度连接铁杆粉丝，...
+[2026-03-24 01:06:15] [列表] 找到 0 篇文章
+[2026-03-24 01:06:15] [错误] 未找到任何文章
+[2026-03-24 01:06:15] [后备] 使用硬编码 refs: ['e68', 'e80', 'e92']
+[2026-03-24 01:06:15] 
+[3/4] 开始抓取...
+[2026-03-24 01:06:15] 
+[1/3] ref=e68
+[2026-03-24 01:06:15] [点击] ref=e68
+[2026-03-24 01:06:26] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools...
+[2026-03-24 01:06:26] [ERR] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e68')...
+[2026-03-24 01:06:26] [错误] 命令失败 (code=1)
+[2026-03-24 01:06:26] [失败] 无法点击
+[2026-03-24 01:06:26] 
+[1/3] ref=e80
+[2026-03-24 01:06:26] [点击] ref=e80
+[2026-03-24 01:06:38] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools...
+[2026-03-24 01:06:38] [ERR] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e80')...
+[2026-03-24 01:06:38] [错误] 命令失败 (code=1)
+[2026-03-24 01:06:38] [失败] 无法点击
+[2026-03-24 01:06:38] 
+[1/3] ref=e92
+[2026-03-24 01:06:38] [点击] ref=e92
+[2026-03-24 01:06:50] [OUT] [plugins] feishu_doc: Registered feishu_doc, feishu_app_scopes
+[plugins] feishu_chat: Registered feishu_chat tool
+[plugins] feishu_wiki: Registered feishu_wiki tool
+[plugins] feishu_drive: Registered feishu_drive tool
+[plugins] feishu_bitable: Registered bitable tools...
+[2026-03-24 01:06:50] [ERR] GatewayClientRequestError: TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aria-ref=e92')...
+[2026-03-24 01:06:50] [错误] 命令失败 (code=1)
+[2026-03-24 01:06:50] [失败] 无法点击
+[2026-03-24 01:06:50] 
+============================================================
+[2026-03-24 01:06:50] 📊 抓取报告
+[2026-03-24 01:06:50] ============================================================
+[2026-03-24 01:06:50] 开始：2026-03-24 01:05:56
+[2026-03-24 01:06:50] 结束：2026-03-24 01:06:50
+[2026-03-24 01:06:50] 耗时：0:00:53.714991
+[2026-03-24 01:06:50] 
+✅ 成功：0 篇
+[2026-03-24 01:06:50] ❌ 失败：3 篇
+[2026-03-24 01:06:50] 📁 输出：/Users/fanzuquan/Public/Projects/clawd/skills/zsxq-grabber/articles
+[2026-03-24 01:06:50] ============================================================

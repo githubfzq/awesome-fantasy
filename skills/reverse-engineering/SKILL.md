@@ -32,7 +32,7 @@ Complements the upstream-installed skill `reverse-engineer-anything` (REA's own 
 2. Analyze: REA `inspect_android_package` (manifest/classes/refs), `inspect_apk_signature` (v1–v3, repack detection). Java-layer pseudocode needs jadx (`REA_JADX_MCP_JAR` = jadx-headless-mcp 0.7.1, not yet installed; plain `brew install jadx` works for manual digging). Native `.so` → Ghidra arm64.
 3. Engineless quick CLI: `npx -y rea-agents@latest analyze-javascript-application <dir-or-asar> --json`.
 
-## Pull APK from LAN Android via Termux SSH (XiaoMi 192.168.1.8:8022)
+## Pull APK from LAN Android via Termux SSH (XiaoMi, device LAN IP:8022)
 - `pm` must use `--user 0` (default routes to user 10 → SecurityException).
 - Termux `adb` binary can be broken (`CANNOT LINK EXECUTABLE`); `pkg reinstall android-tools` does NOT fix it. Don't depend on adb — APKs are world-readable:
   `path=$(ssh -p 8022 host "pm path --user 0 <pkg> | sed 's/package://'")` then `ssh -p 8022 host "cat '$path'" > app.apk`.

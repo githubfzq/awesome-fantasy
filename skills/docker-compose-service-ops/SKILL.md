@@ -5,7 +5,7 @@ version: 1.0.0
 metadata:
   hermes:
     tags: [docker, docker-compose, deployment, troubleshooting, services]
-    related_skills: [repo-dev-server-bootstrap, systematic-debugging]
+    related_skills: [repo-dev-server-bootstrap, systematic-debugging, docker-engine-host-install]
 ---
 
 # Docker Compose ops in an existing repo
@@ -20,6 +20,10 @@ metadata:
 Class of task: make the compose file parse and behave correctly in the user's
 checkout, then run the requested lifecycle operation (usually stop), and
 report the real container state.
+
+Host-level provisioning (installing the Docker daemon, moving `data-root`,
+adding NVIDIA GPU support) is a different class — use
+`docker-engine-host-install` for that.
 
 ## 1. Read the error before touching anything
 
@@ -98,11 +102,55 @@ State plainly what was fixed, what was verified (with the command output),
 and what was left running or untouched. If a container was already exited
 before you started, say so — do not imply you started or fixed it.
 
+## 6. Never edit a shipped `.env` to retarget a deployment
+
+Repos often ship a `.env` that belongs to whoever authored the template
+(absolute paths on their machine, a device id for their box). Retargeting it
+means writing a secret-bearing file you cannot read back, and losing the
+template for anyone else.
+
+Prefer a separate env file and pass it explicitly:
+
+```bash
+docker compose --env-file deploy.env up -d
+```
+
+`--env-file` replaces the project's `.env` for interpolation, so the shipped
+file stays untouched and the local overrides are reviewable in one place.
+Note the variable names in `deploy.env` must match what the compose file
+interpolates, and values that are paths *inside* a container (e.g. a model
+directory mounted at `/models`) must be the container-side path, while
+host-side bind-mount sources must be the host path — they are usually
+different values for the same directory.
+
+## 7. Docker socket access without a login shell in the docker group
+
+`permission denied while trying to connect to the docker API` when the
+user's shell was started before they joined the `docker` group. The group
+membership exists but the current session lacks it, and there is no
+passwordless sudo to fix it.
+
+Use a subshell that acquires the group:
+
+```bash
+newgrp docker <<'EOF'
+docker ps
+EOF
+```
+
+This works without sudo and without ending the session. Do not try `sg
+docker` — on this host `sg` is aliased to `ast-grep` and errors out.
+
 ## Pitfalls
 
 - A parse error in one compose file makes EVERY compose command in that
   directory fail, including read-only ones like `ps`; fix the variable
   before diagnosing container health.
+- Model/PaddleX-style servers often download weights at container start.
+  If the host cannot reach HuggingFace, the download silently hangs or
+  404s long after the container reports healthy; set the framework's
+  mirror/source env var (e.g. `PADDLE_PDX_MODEL_SOURCE=bos`) and mount a
+  persistent cache dir so the fetch happens once.
 - `.bak.*` and `.bak.tidy.*` copies of the compose file and Dockerfile are
   common leftovers — grep them too when tracing a variable's history, but
   never edit them as the fix.

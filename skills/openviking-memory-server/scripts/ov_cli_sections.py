@@ -9,7 +9,7 @@ sections are the supported way to give each harness its own user.
 Usage:
   ov_cli_sections.py <ovcli.conf> <keyfile> <url> <account> <harness=user> [...]
   ov_cli_sections.py ~/.openviking/ovcli.conf keys.txt http://host:1933 \\
-      fanzuquan codex=codex claude-code=claude opencode=opencode pi=pi dsh=dsh
+      <account> codex=codex claude-code=claude opencode=opencode pi=pi dsh=dsh
 
 keyfile format: one "name=key" per line.
 

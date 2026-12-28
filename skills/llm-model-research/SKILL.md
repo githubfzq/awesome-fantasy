@@ -6,7 +6,17 @@ description: 调研 LLM 模型性能与本机安装可行性：代理网络、�
 # LLM 模型调研与本地可行性评估
 
 ## 触发
-"调研 XX 模型"、"XX 性能如何"、"本机能不能跑 XX"、"该下哪个量化版本"、"和 YY 比怎么样"。
+"调研 XX 模型"、"XX 性能如何"、"本机能不能跑 XX"、"该下哪个量化版本"、"和 YY 比怎么样"，以及本机模型服务的启动方式、GPU 归属与已下载权重路径核查。
+
+## 本机部署溯源
+
+1. 先从监听端口找到 PID，再用 GPU UUID 将计算进程关联到物理 GPU；不要从模型名称或端口推断设备。
+2. 读取目标 PID 的命令行、工作目录和解释器，只筛选与设备、模型缓存和虚拟环境相关的环境变量；不要打印完整环境，以免泄漏凭据。
+3. 读取实际启动脚本和服务源码，确认参数覆盖顺序、权重加载入口、基础模型依赖及日志路径。先读脚本再提供启动命令；脚本可能只接受环境变量而忽略传入参数。
+4. 用启动日志与磁盘文件交叉核对实际加载的权重；分别报告附加权重与基础模型目录，因为仅复制适配器通常无法运行。
+5. 用健康接口确认当前状态；只读查询不重启服务。回答按模型给出设备、端口、可用启动命令和绝对权重路径，并区分前台启动与后台运行。
+
+Linux 命令和权重检查细节见 `references/local-service-provenance.md`。
 
 ## 网络前提（本机每次都要做）
 终端 curl 访问 HuggingFace/GitHub 直连会超时——系统代理在 127.0.0.1:7899 但终端 env 不继承，必须显式导出：
@@ -21,7 +31,7 @@ export https_proxy=http://127.0.0.1:7899 http_proxy=http://127.0.0.1:7899
 ```bash
 strings $(which <tool>) | grep -E 'https?://[a-z.]+|HTTPS_PROXY|ALL_PROXY|HF_ENDPOINT' | sort -u
 ```
-见到 `HTTPS_PROXY/https_proxy/ALL_PROXY` 字样 = 读标准代理 env，export 后即可用；见到硬编码 URL 且无 `_ENDPOINT` 变量 = 镜像源无门。查上游源码确认时，api.github.com 未认证 curl 很快限流，改用 `gh api repos/<org>/<repo>/...`（带 gh 认证）。
+见到 `HTTPS_PROXY/https_proxy/ALL_PROXY` 字样 = 读标准代理 env，export 后即可用；见到硬编码 URL 且无 `_ENDPOINT` 变量 = 镜像源无门。查上游源码确认时，api.github.com 未认证 curl 很快限流，改用 `gh api repos/<org>/<repo>/...`（带 gh 认证）；没有 gh 认证就直接走 codeload tarball 拿全仓源码（通道表见 skill `oss-arch-source-review` 的 GitHub 取源参考文件）。
 
 ## llmfit：本机可装模型速查工具
 `llmfit fit` 按本机硬件（RAM/GPU/后端 MLX/Metal）给兼容模型打分，本地计算不走网。`llmfit update` 拉最新模型库——HF API 硬编码（上游 llmfit-core/src/update.rs 的 `HF_API`），**无 HF_ENDPOINT/镜像/ModelScope 支持**，但底层 ureq 读标准代理 env，照上面 export 即可跑通：

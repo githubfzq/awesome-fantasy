@@ -42,7 +42,7 @@ Do not trust the file — query each user and confirm the memory spaces differ:
 ```sh
 for u in codex claude opencode pi dsh shared; do
   curl -s -X POST "$OV/api/v1/search/search" \
-    -H "X-API-Key: <REDACTED> "^$u=" keys.txt|cut -d= -f2-)" \
+    -H "X-API-Key: $(grep "^$u=" keys.txt|cut -d= -f2-)" \
     -H "Content-Type: application/json" \
     -d '{"query":"<something written to one space>","mode":"context"}'
 done

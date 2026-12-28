@@ -17,7 +17,7 @@ Keys: `~/.openviking/keys/users.txt` (0600)
 
 ## Values that are known to work
 
-- account `fanzuquan`; users `admin`/`shared`/`codex`/`opencode`/`dsh`/`hermes`
+- account `<account>`; users `admin`/`shared`/`codex`/`opencode`/`dsh`/`hermes`
 - embedding: minimax `embo-01`, dimension 1536
 - VLM: LAN gateway, `auto/<model>`
 - service port 1933, `network_mode: host`

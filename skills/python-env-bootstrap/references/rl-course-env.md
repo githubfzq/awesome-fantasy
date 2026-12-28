@@ -1,6 +1,6 @@
 # hands-on-modern-rl course environment
 
-Repo: `/data/workspace/reese/projects/hands-on-modern-rl`.
+Repo: `<repo>/hands-on-modern-rl`.
 
 ## Layout
 
@@ -58,10 +58,10 @@ env=gym.make('CartPole-v1'); env.reset(seed=0); print(sb3.__version__, torch.cud
 ## Machine notes
 
 - A second, unrelated conda env exists at
-  `/home/data/miniconda3/envs/rl-course` (Python 3.10.22, torch 2.6.0,
+  `<home>/miniconda3/envs/rl-course` (Python 3.10.22, torch 2.6.0,
   sb3 2.8.0). Do not mix it with the project env; course experiments use
   `<repo>/.venv`.
-- GPU: single RTX 3090 (24 GB), driver 595.99.02, CUDA 13.2 driver-level
+- GPU: single consumer GPU (24 GB), driver 595.99.02, CUDA 13.2 driver-level
   while the pinned torch ships cu124. Other projects on this host
   periodically occupy most of the VRAM — check before promising GPU runs.
 - Chapters needing extra runtimes (Atari/ALE, VizDoom, MuJoCo, ManiSkill,

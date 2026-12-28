@@ -34,6 +34,23 @@ herdr（/opt/homebrew/bin/herdr）是独立的终端 workspace 管理器，有�
 3. **herdr 的 AppleScript 不可用**（它不是常规 macOS 自动化目标），一律走 CLI 子命令；`herdr <subcommand> --help` 有详尽用法。
 4. `pane read` 返回 JSON，`result.text` 是终端内容；直接管道 tail 也行。
 
+## 远程 machine 通道（2026-11-24 实测）
+
+本机 herdr 可直接经已保存的 SSH machine 操控远端 herdr agent，无需先 `herdr --remote` 进 TUI：
+
+```bash
+herdr machine list                          # 拿 LABEL（第2列，如 A100）；注意不是 ssh 别名
+herdr --machine A100 agent list             # 远端 agent 全列表（pane/状态/cwd/session）
+herdr --machine A100 agent prompt w1:p4Y "指令" --wait --until idle --timeout 90000
+herdr --machine A100 agent read w1:p4Y      # 回读远端 pane 输出验证
+```
+
+坑：
+- `--machine` 只认 `machine list` 里的 label（如 `A100`），传 ssh 别名（`1data-a100`）报 `unknown machine`。
+- 目标 pane 前台已不是 agent 进程（如 TUI 已退出）→ `agent_not_ready`；agent 处于 blocked → 提交被 `agent_blocked` 拒绝。
+- `--wait` 等的是状态匹配不是回合完成；agent 本来就在 working 时，当前回合结束也可能匹配。发完用 `agent read` 回读确认真实响应。
+- prompt 会把远端 pane 置为 focused（返回结果里 focused:true）。
+
 ## 相关技能
 
 - `herdr-nvim`（用户自有，勿改）：herdr 的 nvim 侧栏插件排错。

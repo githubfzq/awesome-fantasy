@@ -48,7 +48,7 @@ OpenViking 服务器的凭据通常在：
 
 树莓派等设备 mDNS 会通告公网 IPv6（运营商前缀 2409:...）。Python `getaddrinfo` 把 IPv6 排在 IPv4 前，httpx 按序连接 → `No route to host` 或请求被系统代理劫持成 502。**curl 有 Happy Eyeballs 回退所以"看起来通"，完全掩盖问题**。诊断：对比 `dscacheutil -q host -a name <host>` 与 Python getaddrinfo 的地址顺序。
 
-修复：**ENDPOINT 直接写 IPv4 字面量**（如 `http://192.168.1.28:1933`），不要用 .local 域名。
+修复：**ENDPOINT 直接写 IPv4 字面量**（如 `http://<LAN-IP>:1933`），不要用 .local 域名。
 
 ### 2. macOS TCC 本地网络权限拦 Homebrew Python（2026-11-07 实测）
 
@@ -60,6 +60,6 @@ Homebrew 的 python3.11（Hermes 运行时）若未获"本地网络"隐私授权
 
 ## 五、环境事实（2026-11-07）
 
-- OpenViking 服务：raspberryfzq.local（192.168.1.28）:1933，openviking v1.27.0（server v0.5.3），auth_mode=api_key，账户 fanzuquan。hermes 专用 key 在 raspberry `~/.openviking/keys/users.txt`。
+- OpenViking 服务：raspberryfzq.local（局域网 IP，见部署环境）:1933，openviking v1.27.0（server v0.5.3），auth_mode=api_key。hermes 专用 key 在 raspberry `~/.openviking/keys/users.txt`。
 - 本机 Mac Hermes 已配置：config.yaml `memory.provider=openviking` + ~/.hermes/.env 三个变量（端点用 IPv4）。待 TCC 授权后生效。
 - XiaoMi（Termux，ssh XiaoMi）待配置：同样三变量 + `hermes config set memory.provider openviking` + `sv restart $PREFIX/var/service/hermes-gateway`。

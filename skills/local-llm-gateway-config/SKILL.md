@@ -45,6 +45,20 @@ base_url = "http://127.0.0.1:3425/v1"
 - [ ] 通过项目 provider 层真实发起一次对话，拿到非空回复与实际 model 名
 - [ ] 服务跑一段时间后复查日志：reasoning 模型可能导致延迟暴露的失败（见 4.5）
 
+## 四点一、OpenCode / Oh My OpenAgent 模型 ID 失效
+
+子代理报 `ProviderModelNotFoundError` 时，按「错误 ID → 全部配置层 → 解析结果 → 真实委托」排查：
+
+1. 先刷新并列出客户端实际可见的 ID：`magpie sync`，再 `opencode models magpie`。模型 ID 大小写敏感；配置里的显示名（如 `name: MiniMax-...`）不能作为模型 ID 使用。
+2. **同时检查 `~/.config/opencode/opencode.jsonc` 与 `~/.omo/omo.jsonc`**。Oh My OpenAgent 会从后者的 `[opencode].agents` 和 `[opencode].categories` 注入或覆盖模型；主配置全部正确并不代表 explore、librarian、quick 等子代理配置正确。修改前备份，并审计同一文件的全部 `model` 字段，避免只修当前报错的一处。
+3. 替换为 `opencode models` 中完整存在的 `<provider>/<model>`；若原模型已消失，选择现有替代模型，而不是仅做大小写归一化。
+4. 用 `opencode debug agent <name>` 检查最终解析出的 `providerID` / `modelID`。随后必须从主代理真实委托一次目标子代理：`opencode run --agent <subagent>` 只会回退到默认主代理，验证的是错误链路。先用 `opencode agent list` 找 `(primary)`，再让主代理调用 `call_omo_agent`，例如：
+   ```bash
+   opencode run --agent 'Sisyphus - ultraworker' \
+     '只调用一次 call_omo_agent，agent 选择 explore，任务为“不要调用工具，只回复 OK”；成功后只回复 EXPLORE_OK，失败则原样报告错误。'
+   ```
+5. 新进程验证通过后，若旧 TUI 会话仍引用旧 ID，再重启该会话；运行中的进程可能保留旧配置快照。
+
 ## 四点五、reasoning 模型吃光 max_tokens（2026-10-29 OpenBiliClaw 实测）
 
 **现象**：配置加载成功、curl 直连也正常，但项目跑一段时间后报
@@ -85,6 +99,24 @@ $M group group/openbiliclaw                                 # 查看组状态
 - 组员改动后调用方零改动的前提是 model id 引用 `group/<id>`（组 id 不变，组员增减对调用方透明）。
 - 验证：改组后 curl 一次 `/v1/chat/completions` 看实际路由到的 `"model"` 字段，确认新组员可用且 levels=none 仍生效（content 非空）。
 
+## 五点五、本机模型家族默认 + opencode 会话切换坑（2026-11-25 实测，Linux 工作站）
+
+Magpie 网关新增两个「模型家族」组，组内由网关**自动分配不同账号**，规避单模型额度耗尽（比逐个模型兜底链更省事）：
+
+- `magpie/remote-magpie/group/opus-family`（TUI 状态栏显示「Opus Family 模型族 · routing group」）—— 难/复杂代码规划用。
+- `magpie/remote-magpie/group/sonnet-family`（「Sonnet Family 模型族 · routing group」）—— 日常 coding 用。
+
+本机三处客户端默认已设为家族（用 `opencode models | grep group/` 确认 id 存在）：
+- opencode `~/.config/opencode/opencode.jsonc`：顶层 `model`=sonnet-family；`agent` 块 planner/architect=opus-family，其余 reviewer/tdd/build/docs=sonnet-family。
+- codex `~/.codex/config.toml`：`model = "remote-magpie/group/sonnet-family"`。
+- Pi `~/.pi/agent/settings.json`：`defaultModel = "remote-magpie/group/sonnet-family"`（`models.json` 已注册两家族）。
+- 改前先备份（如 `.bak.<date>-model-families`）。opencode.jsonc 是 jsonc，用朴素去注释做 `json.loads` 会因含 `//` 的 URL 字符串误报「invalid control character」——以 `opencode models` / `opencode agent list` 能否正常输出为准判加载成功。OMO 插件自带 persona/council 代理（oracle/prometheus/librarian 等）不在用户配置里、无干净覆盖入口，不强改 node_modules。
+
+**opencode 会话切换坑（重要）**：
+1. **`opencode --continue`/`-c` 恢复的是全局最新会话，不是按 cwd 的会话**——多 worktree 并行时多个 pane 会被接到同一个会话上串台。严禁用它做「按目录续会话」。
+2. TUI 内 `ctrl+x m` 过滤后按回车切模型**不可靠**：高亮位置不确定，会选到 Trae CN 组或 DeepSeek 等错项，对 agy-CLI 路径会话反复无效。换模型的确定做法：**退出 TUI（esc + ctrl+c×2）→ `opencode -m <完整 id>` 干净重启**，再读状态栏核对。
+3. 重启前若会话内有在跑的 GPU 训练/评测子进程，先 `ps` 追父链确认是否 detached（ppid=1 / 独立 tmux）：detached 的不会被 opencode 退出杀死，可安全切；挂在会话进程树下的等空闲边界再切，或让 agent 用 `nohup`/`tmux` 重新以后台方式拉起长任务。
+
 ## 本机已知网关（环境事实）
 
 - **Magpie**：`http://127.0.0.1:3425/v1`，不校验 key，模型约 170 个（auto/* 路由组、workbuddy/*、tencent-cloud/*、copilot/* 等），`auto/auto` 为全自动路由。
@@ -105,7 +137,7 @@ $M group group/openbiliclaw                                 # 查看组状态
   model.api_key: ${HERMES_MAGPIE_GATEWAY_KEY}
   ```
   改完重启 gateway：Linux systemd `systemctl --user restart hermes-gateway`；Termux runsv `sv restart $PREFIX/var/service/hermes-gateway`。
-- **.local 跨机解析可用**：raspberry(avahi) 与 XiaoMi(Android/Termux) 都能把 `fantasymac-2.local` 解析到 192.168.1.7，mDNS 在同网段 192.168.1.x 工作正常。局限：跨子网/VLAN 或 mDNS 被路由器隔离时失效，届时换静态 DHCP 绑定 IP。注意 Mac 本机 hosts 若手工加过 `<名>.local → 127.0.0.1`，本机 ping 会回环，但其他机器不受影响。
+- **.local 跨机解析可用**：raspberry(avahi) 与 XiaoMi(Android/Termux) 都能把 `fantasymac-2.local` 解析到网关主机的局域网 IP，mDNS 在同网段工作正常。局限：跨子网/VLAN 或 mDNS 被路由器隔离时失效，届时换静态 DHCP 绑定 IP。注意 Mac 本机 hosts 若手工加过 `<名>.local → 127.0.0.1`，本机 ping 会回环，但其他机器不受影响。
 - **macOS TCC 本地网络权限拦 Homebrew Python**：Hermes 运行时是 Homebrew python3.11，未获"本地网络"隐私授权时连接任何局域网 IP 均 `[Errno 65] No route to host`，而 curl/nc/系统 python 正常——看起来像服务挂了其实是客户端权限。识别与修复见技能 hermes-memory-provider 坑 2。验证远端网关连通时先用 curl 对照，别只信 Hermes 内部报错。
 - **端到端验证**：curl `/v1/models` 过鉴权 → `hermes chat -q` 拿到非空回复才算通；config 写入成功 ≠ 调用链路通。
 - XiaoMi 是 Android Termux（`~/.hermes` 在 com.termux home 下，scp 不能直接写 /tmp，先传 home 再执行）。

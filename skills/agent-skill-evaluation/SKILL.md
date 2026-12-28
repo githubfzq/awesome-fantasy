@@ -39,3 +39,4 @@ description: Use when 调研/评估第三方 agent skill：安装、安全审计
 ## References
 
 - `references/anatomy-iso-kit.md` — anatomy skill（wheresryan22/anatomy）的 API 速查与三个绘图坑，2026-11 实测。
+- `references/autoresearch-family.md` — AutoResearch 三家仓库（karpathy / uditgoenka / wjgoarxiv）对比与实跑坑，2026-11 实测。
