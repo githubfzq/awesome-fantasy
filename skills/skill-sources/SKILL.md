@@ -1,6 +1,6 @@
 ---
 name: skill-sources
-description: "Use when adding GitHub repo taps or publishing skills."
+description: "Use when tapping, publishing, or backing up Hermes skills."
 platforms: [macos, linux, windows]
 ---
 
@@ -72,6 +72,19 @@ If you keep skills on a non-default branch (e.g. `Skill`):
 1. **Change the default branch** on GitHub to the skills branch while developing
 2. **Merge** the skills branch into `main` when ready for production
 3. **Use direct URL installs** (`hermes skills install https://raw.githubusercontent.com/...`) for ad-hoc installs from any branch
+
+## Backing Up Local Hermes Skills to Git Repos
+
+When the user asks "what new/updated skills are there, sync them to my backup repos":
+
+1. **Derive the change list from the curator ledger**, not from file mtimes: `~/.hermes/skills/.curator_ledger.jsonl` is JSONL with `ts`, `skill`, `action` (`create` / `patch` / `write_file` / `archive`). A skill whose first `create` event exists is NEW; a skill with only `patch`/`write_file` is UPDATED. Cross-check that the skill dir still exists on disk (archived skills live in `~/.hermes/skills/.archive/` and must not be copied).
+2. **Split by ownership before touching either repo** — this user's standing split: 通用工具类 → personal GitHub repo (`githubfzq/awesome-fantasy`, skills live under `skills/<name>/`); 公司环境相关 + daxllm / idp2 项目相关 → company GitLab repo (`git@git.1datatech.cn:reese.fan/skills.git`, skills at repo root). Skills for one repo may sit anywhere under `~/.hermes/skills/` (category subdirs like `devops/`, `software-development/`), so locate them with `find ~/.hermes/skills -maxdepth 3 -type d -name <skill> -not -path '*/.archive/*'`.
+3. **Push onto the existing unmerged branch** in each repo, never onto master/main: `git fetch origin`, `git branch -r` to find it, `git checkout -b <branch> origin/<branch>`, commit in Chinese, push. Both repos typically already have another machine's commits on that branch — commit on top, do not reset.
+4. **Merge existing skills file-by-file, never `rm -rf` + copy the whole dir**: the other machine may have added reference files this machine lacks, and wholesale replacement stages deletions of them. Use `cp -a <src>/. <dst>/` over the checked-out copy. Brand-new skills can be `cp -a`'d whole.
+5. **Scan skills bound for the personal repo for secrets/internal hosts** (`git.1datatech.cn`, `10.x`, `192.168.x`, `AKID`, `AccessKey`) before staging; company hostnames are fine only in the company repo.
+6. **Update the company repo's README** — it has a `## 当前 skills` table and a `## 给 Agent 的约定` bullet list; append rows/bullets for every added skill.
+
+See `references/backup-repos.md` for the concrete commands and the SSH-vs-HTTPS clone pitfall.
 
 ## Quick Reference
 
