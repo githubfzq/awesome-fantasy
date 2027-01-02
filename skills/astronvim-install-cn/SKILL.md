@@ -1,6 +1,6 @@
 ---
 name: astronvim-install-cn
-description: Use when installing AstroNvim in a China-network environment
+description: Use when installing or troubleshooting AstroNvim on Linux.
 version: 1.0.0
 license: MIT
 author: hermes
@@ -10,9 +10,7 @@ metadata:
 ---
 
 ## When to Use
-Use when the user asks to install AstroNvim on Linux from the official AstroNvim docs
-(docs.astronvim.com, repo AstroNvim/AstroNvim, template AstroNvim/template), and the machine
-has a China-region network where GitHub release assets are slow or blocked.
+Use when installing or troubleshooting AstroNvim on Linux, especially when GitHub assets or plugin dependencies are slow or blocked on a China-region network.
 
 Note on naming: the project is **AstroNvim**; the official docs' isolated-install alias is
 `astronvim="NVIM_APPNAME=astronvim nvim"`. "AstroVim" (without the n) was the pre-rename name
@@ -52,9 +50,14 @@ AstroNvim/astrovim repo no longer exist.
 8. Verify with `nvim --headless "+checkhealth astronvim" +q` and
    `nvim --headless "+lua print(vim.inspect(require('lazy.core.config').plugins))" +q`
    (filter `p.err`).
+9. For a broken keybinding or picker, check the active app/config root (`NVIM_APPNAME`, `stdpath("config")`, `stdpath("data")`), template early-return guards, plugin registry/load state, effective keymap (`maparg(..., true)`), and dependency lookup (`exepath` plus `executable`). Then invoke the mapping callback, inspect the live picker's resolved source options and input filter, and trigger a search through the picker input/filter API; a registered mapping or successful direct command invocation alone does not prove the interactive path works.
+10. Before shell-reproducing a UI action, extract the exact resolved executable, argument vector, and cwd from the plugin's finder/source implementation or runtime closure; run that command in the same cwd, then use `vim.uv.spawn` with the same argv and cwd to distinguish shell success from Neovim subprocess behavior. Do not claim an end-to-end fix until the actual UI path is exercised or clearly state that it remains unverified.
 
 ## Pitfalls
 - `TSInstall`/`TSInstallSync` are not commands in current nvim-treesitter (main branch);
   use `require('nvim-treesitter.install').install({'lua'})`.
 - `+AstroVersion` fails with E481 because the command takes no range; run it without `+`.
 - Headless nvim exits while Mason is still installing; must `vim.wait` for completion.
+- Snacks grep source may hardcode `rg` rather than use the picker option `cmd`; inspect the installed source implementation before assuming an absolute path configured under `picker.sources.grep.cmd` is honored.
+- A successful `vim.fn.executable("rg")`, standalone spawn, or shell search does not prove the interactive picker path works; compare the actual runtime command, argv, cwd, input state, and subprocess result, since UI code may resolve or spawn a different command.
+- Keep custom configuration in `~/.config/nvim/lua/plugins/` where possible; editing a plugin checkout under `~/.local/share/nvim/lazy/` is overwritten by plugin updates and is only a temporary diagnostic or emergency patch.
