@@ -42,3 +42,4 @@ Run `./scripts/apple-calendar authorize` before the first read or write. macOS w
 - Attendee edits depend on an invite-capable calendar account. Local calendars may not support sending invitations.
 - `--span future` applies recurring-event updates or deletes to future items in the series. The default is `this`.
 - All commands print JSON to stdout and return a non-zero exit code on failure.
+- 查中国法定节假日可用本机已订阅的只读日历 **「中国假日」**（Exchange 源，`list-calendars` 可见）：`./scripts/apple-calendar list-events --start 2026-01-01T00:00:00+08:00 --end 2026-12-31T23:59:59+08:00 --calendar "中国假日"`。注意它**只记节日当天**（元旦1/1、春节初一至初三、清明1天、劳动节5/1、端午、中秋、国庆1-7），**不含调休上班日，也不是完整放假区间**——要算工作日/调休必须再配国务院办公厅当年通知（`web_search "国务院办公厅关于<年>年部分节假日安排的通知"`）。另有一个「中国农历」日历同名不同源，不含节假日信息。

@@ -258,6 +258,30 @@ editor state.
    detects a wrong-TCC context (any IDE-spawned shell: Claude Code,
    Cursor, VS Code, Conductor). Verify with `cua-driver status`.
 
+### Pitfall — two cua-driver installs sharing one socket (macOS, Hermes)
+
+Hermes pins its own cua-driver (Hermes PM, e.g. 0.52.0 under
+`~/.hermes/tools/cua-driver-<ver>/CuaDriver.app`) while an older
+standalone copy may sit in `/Applications/CuaDriver.app`. Both use the
+same socket `~/Library/Caches/cua-driver/cua-driver.sock`, but the
+pinned binary auto-launches the daemon at the HARDCODED path
+`/Applications/CuaDriver.app` — if that holds a different version, the
+proxy speaks the wrong protocol and every Hermes `computer_use` call
+fails with `daemon metadata request failed: Unknown method: metadata`
+(`hermes computer-use doctor` shows the same).
+
+Fix (verified 2026-12): stop the old daemon, replace
+`/Applications/CuaDriver.app` with the pinned bundle
+(`cp -R ~/.hermes/tools/cua-driver-<ver>/CuaDriver.app /Applications/`),
+point `~/.local/bin/cua-driver` at it, `lsregister -f` the bundle,
+delete the stale `.sock`/`.pid`, then `hermes computer-use doctor` —
+expect all green. TCC grants carry over (same bundle id
+`com.trycua.driver` + team `YCK386LBJ7`). Note the doctor run from a
+terminal reports the *terminal's* TCC context; trust the daemon's
+`cua-driver permissions status --json` (`attribution: driver-daemon`)
+instead. `AXIsProcessTrusted: false` under the terminal does NOT mean
+the driver lacks Accessibility.
+
 ## Resolve target pid — always via `launch_app`
 
 **Always start with `launch_app`**, whether or not the target is already

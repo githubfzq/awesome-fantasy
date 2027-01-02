@@ -25,11 +25,22 @@ description: 云端 JupyterLab 终端查看、读历史、跑命令、遍历卷�
 ## aillmp 鉴权与 URL 前缀(已实证 2026-12-26)
 
 - **平台 API token ≠ JupyterLab token**:平台 REST(`/api/users/...`)用 Bearer token;JupyterLab 只认任务详情里返回的 `password` 字段(GET /api/users/{org}/jobs/{id} 的顶层 `password`,即 links 里 notebook-with-password 的 token)。拿错 token 会得到 403 或登录页 HTML。
-- **REST 前缀不带 /lab**:正确 API base 是 `https://host/jobs/{org}/{job}`(即 baseUrl,可从 lab 页面 jupyter-config-data 里确认);`/lab/api/terminals` 会被 SPA fallback 劫持返回 HTML/405。终端 WS 路由是 `{base}/terminals/websocket/{name}`(不带 `/api`),REST 是 `{base}/api/terminals`。
+- **REST 前缀不带 /lab，且 aillmp 的 job URL 是双 `/jobs`**：正确 API base 是 `https://aillmp.cmft.com/jobs/{org}/jobs/{jobId}`（`--base https://aillmp.cmft.com --path /jobs/{org}/jobs/{jobId}`）。写成 `.../jobs/{org}/{jobId}` 会 404 或落回控制台 docs 站（实测 2026-12-29）。`/lab/api/terminals` 会被 SPA fallback 钫持返回 HTML/405。终端 WS 路由是 `{base}/terminals/websocket/{name}`（不带 `/api`），REST 是 `{base}/api/terminals`。
+- **token 就是 job 详情里的 `password` 字段**（GET /api/users/{org}/jobs/{id} 顶层 `password`，11 位）：拿到后 `curl -sk "{base}/api/terminals?token=$PW"` 应回 `[]`，回 HTML 就是路径或 token 错了。
 - websocket-client(system python)对该平台代理握手会抛 "Invalid WebSocket Header";用技能脚本(内部 aiohttp 3.13)正常,`/usr/bin/python3` 直接跑。
+
+## 直接读写挂载卷里的文本文件（不经终端）
+
+Jupyter contents API 可以直接 GET/PUT 挂载卷（如平台的数据集卷 `input/input0/...`）里的文件，比 base64 走终端快且可靠：
+
+- 读：`GET {base}/api/contents/input/input0/<path>?token=..&content=1` → JSON 的 `content` 字段（`format=text` 时直接是正文；`format=base64` 时解 base64）。
+- 写：`PUT {base}/api/contents/input/input0/<path>?token=..`，body `{"type":"file","format":"text","content":"<正文>"}` → 201/200。**写入后文件权限位不会保留**，入口脚本要重新 `chmod +x`（或写入后用终端改权限）。
+- contents root 用 `GET {base}/api/contents/?content=1` 探（常见含 `input/`、`home/` 两个目录）。
+- 平台数据集卷是 ceph 直挂 RW，contents API 写进去的文件**立刻反映到数据集版本 tree**，不必新建版本。
 
 ## Pitfalls
 
+- **终端通道有约 8s 的静默（idle）超时**：`jupyterlab_terminal.py run` 靠 ws 收输出判定结束，静默超过 ~8s 的命令（pip/uv 安装、编译、`sleep`）会被当成“已结束”并删掉终端，连带杀掉它启动的子进程。长步骤一律 `setsid nohup bash x.sh > log 2>&1 < /dev/null &` 后台跑，再另开终端轮询 log 的尾行标记（脚本结尾 echo 一个 DONE 标记）。
 - **后台常驻任务(服务/打包)必须 `setsid nohup ... < /dev/null &`** 启动,并在删除临时终端后用新终端复核进程存活——nohup 只挡 SIGHUP,部分平台会在 PTY 终端删除时清理其启动的子进程。
 - **临时终端 PTY 被长命令(shell 循环/大 rm)占住时,后续 stdin 会排队收不到输出**;别在同一终端上反复重连等待,直接 DELETE 重建一个新终端再查(远端后台任务不受影响)。
 - 大流量下载要**分片进行、每片单独一次调用并 md5 校验**:单次执行通道有固定时长上限(约 300s),整包一次拉必超时且半截文件混在成品里;远端先 `split -b 4G` + `md5sum` 清单,本地逐片比对后再删源。

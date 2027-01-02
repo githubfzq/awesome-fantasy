@@ -33,8 +33,15 @@ Cross-cutting topics also have their own files:
 - `WEB_APPS.md` — browser / Electron / Tauri specifics (sparse AX
   trees, omnibox navigation, the `set_value` workaround for
   minimized windows, tabs-vs-windows guidance).
+- `references/macos-native-apps.md` — native sparse-AX apps (WeChat-style
+  hidden main windows, window-strip restore, targeted-wheel scrolling,
+  coordinate spaces for the Hermes `computer_use` plugin + desktop scope).
 - `RECORDING.md` — session recording + `replay_trajectory`.
 - `TESTS.md` — internal test surface.
+- `scripts/mcp_scroll.py` — one-session helper: `get_window_state` →
+  targeted wheel `scroll(x,y)` → screenshots. Use it whenever the
+  keystroke scroll route is wrong (chat/list apps) — the wheel form
+  needs the read and the scroll on the SAME MCP connection.
 
 Use whichever combination matches the host. When in doubt, run
 `cua-driver doctor` — it reports the platform and the right entry
@@ -517,7 +524,7 @@ against a specific window.
 | Right click / context menu | `right_click({pid, window_id, element_index})` or `click({pid, window_id, element_index, action: "show_menu"})` | Chromium web-content coerces pixel right-click to left on macOS — see `WEB_APPS.md` |
 | Type at cursor | `type_text({pid, text, window_id, element_index})` (ax) or `type_text({pid, text, window_id, x, y})` (px) | ax focuses the element then writes via the platform's text-set primitive; **px** pixel-clicks `(x,y)` to focus the renderer, then types — the one-call fix for Chromium/Electron inputs the AX path can't reach |
 | Set whole non-text control value | `set_value({pid, window_id, element_index, value})` | **AX-only by design** — dropdown/`AXPopUpButton`, checkbox, slider, stepper; **also the keyboard-commit workaround on minimized windows.** For text use `type_text`; to pixel-manipulate a control use `click`/`drag` |
-| Scroll | `scroll({pid, direction, amount, by, window_id, element_index})` | synthesizes per-pid PageUp/PageDown/arrows |
+| Scroll | `scroll({pid, direction, amount, by, window_id, element_index})`; targeted wheel: `scroll({pid, window_id, x, y, direction, amount})` | no `x,y` = synthesizes per-pid PageUp/PageDown/arrows (can trigger the app's own arrow-key navigation — e.g. switches chat conversations in WeChat); with `x,y` (window-local px of a `get_window_state` screenshot) = real wheel event at that point, but it needs the screenshot frame in the SAME MCP session — one-shot CLI calls fail `screenshot_context_missing`; use `scripts/mcp_scroll.py` |
 | Focus + send key | `press_key({pid, key, window_id, element_index, modifiers})` (ax) or `press_key({pid, key, x, y})` (px) | ax `element_index` sets focus then posts the key; **px** pixel-clicks `(x,y)` to focus, then sends the key |
 | Send key to pid | `press_key({pid, key, modifiers})` | no focus change; key goes to pid's current focus |
 | Modifier combo | `hotkey({pid, keys})` (no focus) or `hotkey({pid, x, y, keys})` (px) | e.g. `["cmd","c"]` / `["ctrl","c"]`; posted per-pid, not HID tap. **px** pixel-clicks `(x,y)` to focus a field first, e.g. `["cmd","v"]` to paste into it |
