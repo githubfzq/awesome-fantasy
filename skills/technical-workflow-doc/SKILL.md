@@ -17,6 +17,8 @@ Write clear, professional workflow and architecture documents for non-algorithmi
    - Explain underlying data mechanics (e.g., multi-scene dataset mixing/concatenation vs. proportional sampling) without exposing code.
 3. **Integrate the tech stack by role**: Explain how orchestration, tracking, and inference tools (e.g., DVC, MLflow, SGLang) collaborate without listing raw commands. For training frameworks (such as LLaMA-Factory), omit the framework name and instead describe the underlying principles and execution steps (e.g., distributed training engine with PyTorch, PEFT, and DeepSpeed).
 4. **Weave operational details inline**: Integrate memory control, convergence, RL safeguards, and evaluation hygiene directly into the corresponding workflow steps rather than creating a separate "practical tips" or "lessons learned" section.
+5. **For experiment research reports, lead with a per-topic Mermaid flowchart**: Give every research direction its own `flowchart` showing the sequence of experiments, decision branches, positive/negative outcomes, and the current stopping point. When one document covers two directions, give each direction a separate diagram. Keep the diagram to the main narrative; put detailed readings in the prose below it.
+6. **Validate before delivery**: Check that every Mermaid fence is closed, every diagram starts with `flowchart`, brackets and braces are balanced, and every relative Markdown link resolves. A visually plausible diagram that fails to render is not a completed report.
 
 ## Style & Content Rules
 

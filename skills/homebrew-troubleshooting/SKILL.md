@@ -1,6 +1,6 @@
 ---
 name: homebrew-troubleshooting
-description: Homebrew 安装失败或 CLT/Xcode 工具链报错时使用。
+description: Homebrew 安装/升级失败、升级后版本未生效（PATH 覆盖）或 CLT/Xcode 工具链报错时使用。
 agent_created: true
 ---
 
@@ -9,6 +9,10 @@ agent_created: true
 ## 步骤 1：先读完整报错尾部，定位真正卡住的阶段
 
 brew 一次运行可能同时输出多段问题（CLT/Xcode 版本警告或 Error、preamble 的 tap trust 警告、最后的下载失败）。**顺序从上往下看会误判**——先用 `herdr pane read` 或完整输出确认最后一个 `Error:` 在哪一阶段：Fetching/Download（网络）→ Installing（文件冲突）→ 工具链检查（CLT/Xcode）。tap trust 警告一般与 core cask/formula 安装无关，不要顺手 trust/untap 用户的一堆第三方 tap。
+
+注意区分「人为主动 untap」与「brew 自动 untap」：新版 Homebrew 的 Tap-Trust 机制在 `brew upgrade` 过程中可能自行输出 `brew untap <一批第三方 tap>`。发现后告知用户：已安装的二进制不受影响，但后续升级这些 tap 下的包会找不到公式，需要时 `brew tap` 加回。
+
+执行耗时较长的 `brew upgrade` 时，直接用 `terminal` 工具并设 `timeout: 600`，不要放进 `execute_code`（内核约 300s 超时会杀掉会话并中断 brew，留下半完成状态）。若被中断，先 `ps aux | grep -i brew` 确认无残留进程、查 `brew list --versions <pkg>` 看实际版本，再重跑升级。
 
 涉及 `/Library/Developer` 系统目录和 `xcode-select` 切换的操作需要管理员权限：在目标终端/pane 里由用户输密码的方式执行（流程见技能 `herdr-pane-ops` 的密码/GUI 交互节）。
 
@@ -50,6 +54,14 @@ softwareupdate --list                    # 有时只列 macOS 更新、不列 CL
 - 检查 `xcode-select -p`：如果仍指向**旧版 Xcode.app**，默认 `cc` 会用旧 Xcode 的 `ld` 去链新 SDK 的 `libSystem.tbd`，报 `ld: tapi error: malformed file ... unknown architecture`——CLT 本身没坏，是链接器版本太旧。
 - 修法（不做 iOS 工程、只为 brew/命令行编译时最省事）：用 `xcode-select --switch /Library/Developer/CommandLineTools`（需管理员权限）切到 CLT，保留 Xcode.app 不删（以后可 App Store 升级 Xcode）。
 - 编译测试注意给**整条编译命令**设置 `DEVELOPER_DIR`（或 export 后跑），只在前一条 `--version` 上临时赋值会导致编译仍用旧路径，得出假阴性。
+
+### D. `brew upgrade` 报成功或已升级，但运行 `cmd` 仍是旧版
+
+机制：手动安装到 `~/.local/bin` 等目录的二进制在 PATH 中排在 `/opt/homebrew/bin` 之前，遮蔽（shadow）了 brew 链接的版本。`brew info <formula>` 的 Caveats 段会明确打印 `shadowed by commands in ...`。
+
+1. 用 `which -a <cmd>` 列出所有同名可执行文件，逐个 `--version` 对比版本，并用 `ls -la` 区分符号链接（Cellar 软链）与独立二进制。
+2. 确认遮蔽项是早期手工安装的冗余副本后，删除（或备份移走）`~/.local/bin/<cmd>` 中的旧文件；若那是用户仍在用的独立安装，改为提示用户而非擅删。
+3. 验收时先 `hash -r` 清 shell 命令哈希缓存，再跑 `which -a <cmd>` 与 `<cmd> --version`；不要只看 brew 输出的 `🍺 /opt/homebrew/Cellar/...` 就断定用户调用的已是新版。
 
 ## 最终验收清单
 

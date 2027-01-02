@@ -41,11 +41,16 @@ herdr pane layout                    # 各 pane 的 rect（x/y/w/h），把“�
 6. **send-text 嵌套引号会被两层 shell 吃掉**：向 pane 传 `adb shell "cmd | grep -E \"x\""` 这类双层转义，内层引号到达时已破碎——命令执行了但输出恒为空，极易误判成"手机没日志"。正确姿势：把管道放到 Mac 侧执行，如 `adb shell logcat -d -t 80 2>&1 | grep adbd | tail -10`（`shell` 后不跟引号包整体）；ssh 远程命令同理。判别：同一命令不经 pane 直接跑一次对比输出。
 6b. **`--machine` 远程 pane 的 send-text 末尾换行不提交执行**：`herdr --machine <m> pane send-text <ID> '<cmd>\n'` 只把命令摆在提示符上（process-info 仍是 shell），须再补一条 `herdr --machine <m> pane send-keys <ID> enter` 才执行。执行后用目标机 ss/ps 验证，不要只看 read。
 
+6c. **远程 pane 常是 fish shell**：不要直接发 bash 语法（`for i in 1 2 3; do ...; done`、heredoc、`$?`）——fish 报 `do: command not found` / `No matches for wildcard`，命令静默失败。需要循环/复杂逻辑时用 `bash -lc '...'` 包一层，或把脚本 scp 到目标机再跑单行命令。
+6d. **连发 send-text 不回车会首尾相接**：上一条没 send-keys enter，下一条 send-text 会直接拼在同一行提示符上，最终执行的是拼接后的乱命令（看似发了多条，实际都没跑）。每条命令必须 send-text → send-keys enter → 等 prompt 回来（pane read 尾部看到提示符）再发下一条。
+6e. **Mac→A100 ssh 被跳板拒（Too many authentication failures）时的备用通道**：可复用 herdr 自己的 ControlMaster：从 `pgrep -fl herdr` 的 ssh argv 抄 `-F <herdr config> -S /tmp/hssh-501/<sock>`，`ssh -F <cfg> -o ControlPath=/tmp/hssh-501/<sock> -o ControlMaster=no -T 1data-a100 '<cmd>'` 直接拿 stdout（scp 同理）；socket 随 herdr 重连会失效，失效就退回 pane 通道。
 7. **pane read 输出形态不稳定**：有时直接返回 pane 纯文本，有时是 JSON 包络（`result.text`）；重定向到文件后用 grep/tail 解析，不要硬依赖 json.load。
 8. **pane 里拉 GitHub Releases 常因无代理环境变量超时**：pane 的 shell 默认不带 `http_proxy`/`https_proxy`，直连 `github.com:443` 报 `curl: (28)`，而带代理的终端同 URL 正常。在目标 pane 里先 `export https_proxy=http://127.0.0.1:7899 http_proxy=http://127.0.0.1:7899 ALL_PROXY=http://127.0.0.1:7899` 再执行 brew/git/curl（export 在该 pane 后续命令中持续生效）。
 
 ## 远程 machine（`herdr --machine <m>`）
 
+- 机名用 `herdr machine list` 里的名字（A100/3090/3090_2 等），不是 ssh 别名——`herdr --machine 1data-a100` 会报 unknown machine。
+- 用户惯例：各机器上跑技能盘点/同步类 Hermes 会话时，放 misc workspace 下名为 `skill` 的标签页（tab list 看 label）；3090 上 hermes --tui 启动失败的环境修复见 devops/hermes-skill-sync。
 - 远程机器的 pane：`herdr --machine <m> pane list` 返回 JSON，按 `terminal_title` / `cwd` / `tab_id` 过滤定位（例：标题 `tufw` 的 pane 就是 UFW TUI）。用户按“machine → tab → pane 标题”报坐标时照此找。
 - 读 TUI 界面（tufw、nvitop 等）直接 `herdr --machine <m> pane read <ID>` 抓屏，不要发按键去操作界面。
 - **一次性远程命令优先直接 ssh 别名，别走 pane send-text**：`herdr machine list` 的 host 列对应 ~/.ssh/config 里的别名，单条命令 `ssh <别名> '<cmd>'` 直接拿 stdout，比 send-text+send-keys+read 可靠。**别用裸 IP 直连**——内网机器直连会超时，别名才带 ProxyJump。

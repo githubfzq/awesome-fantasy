@@ -1,6 +1,6 @@
 ---
 name: herdr-cli
-description: 操作 herdr 终端的 pane（分屏/发命令/读输出）；herdr tab 非 iTerm2。
+description: 操作 herdr pane，并检查 agent 会话状态与进度；herdr tab 非 iTerm2。
 agent_created: true
 ---
 
@@ -34,22 +34,14 @@ herdr（/opt/homebrew/bin/herdr）是独立的终端 workspace 管理器，有�
 3. **herdr 的 AppleScript 不可用**（它不是常规 macOS 自动化目标），一律走 CLI 子命令；`herdr <subcommand> --help` 有详尽用法。
 4. `pane read` 返回 JSON，`result.text` 是终端内容；直接管道 tail 也行。
 
-## 远程 machine 通道（2026-11-24 实测）
+## 检查 agent 会话在做什么
 
-本机 herdr 可直接经已保存的 SSH machine 操控远端 herdr agent，无需先 `herdr --remote` 进 TUI：
+当用户问「上方/某个 herdr 窗格的 agent 在做什么」「进行到哪一步」「用了什么技能」时：
 
-```bash
-herdr machine list                          # 拿 LABEL（第2列，如 A100）；注意不是 ssh 别名
-herdr --machine A100 agent list             # 远端 agent 全列表（pane/状态/cwd/session）
-herdr --machine A100 agent prompt w1:p4Y "指令" --wait --until idle --timeout 90000
-herdr --machine A100 agent read w1:p4Y      # 回读远端 pane 输出验证
-```
-
-坑：
-- `--machine` 只认 `machine list` 里的 label（如 `A100`），传 ssh 别名（`1data-a100`）报 `unknown machine`。
-- 目标 pane 前台已不是 agent 进程（如 TUI 已退出）→ `agent_not_ready`；agent 处于 blocked → 提交被 `agent_blocked` 拒绝。
-- `--wait` 等的是状态匹配不是回合完成；agent 本来就在 working 时，当前回合结束也可能匹配。发完用 `agent read` 回读确认真实响应。
-- prompt 会把远端 pane 置为 focused（返回结果里 focused:true）。
+1. 用 `herdr pane list` 按 `tab_id`、`cwd`、`focused`、`terminal_title` 定位目标 pane，并读取 `agent_status`。
+2. 用 `herdr pane read <PANE_ID> --source recent-unwrapped --lines 1000` 查看终态输出。不要只凭窗口标题猜测进度。若 `pane list` 的 `scroll.max_offset_from_bottom` 为 0，说明没有可回看历史，继续增大 `--lines` 不会恢复早期消息，应直接转会话存储。
+3. 如果目标是 OpenCode 且可见输出不足以回答阶段或技能，只读检查其会话数据库；查询步骤见 `references/opencode-session-introspection.md`。
+4. 回答保持简短，依次给出：当前状态、所处阶段、实际调用的命令/技能、已产出路径、仍在等待的决策。不要把工具调用过程复述给用户。
 
 ## 相关技能
 

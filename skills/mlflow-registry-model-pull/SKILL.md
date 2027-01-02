@@ -39,7 +39,7 @@ print(v['version'], v['source'])"
 Use `search-versions`, **not** the by-name `get` endpoint: mlflow 3.16+
 rejects names containing `/` or `:` on the by-name lookup path, while search
 is the one read path that does not validate the name. Python helpers in the
-wild (e.g. an internal `pull_models.py`) deliberately read `source` from the
+wild (e.g. daxllm's `pull_models.py`) deliberately read `source` from the
 search entity for the same reason — mirror that behavior.
 
 **Step 2 — CLI download** (version number from step 1):
@@ -99,5 +99,5 @@ must reproduce *its* landing layout, not a generic one — a mismatch (e.g.
 extra `model/` subdirectory) silently breaks the entrypoint that consumes
 the weights.
 
-See the companion reference for a concrete production instance
-(registry names, tags, OSS bucket, entrypoint consumption).
+See `references/daxllm-serve-pull.md` for the daxllm repo's concrete
+pull path (registry names, tags, OSS bucket, entrypoint consumption).
